@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T-POP Concert Economics DSS — ECON408 Assignment 4.2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #1B365D;
+      --primary-light: #2B6CB0;
+      --accent: #C0392B;
+      --prov: #D97706;
+      --gain: #15803D;
+      --gain-bg: #DCFCE7;
+      --loss: #B91C1C;
+      --loss-bg: #FEE2E2;
+      --warn: #92400E;
+      --warn-bg: #FEF3C7;
+      --warn-border: #D97706;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #1A202C;
+      --muted: #64748B;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Noto Sans Thai', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: 76px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Disclaimer Banner */
+    .disclaimer-bar {
+      background: var(--warn-bg);
+      border-bottom: 2px solid var(--warn-border);
+      color: var(--warn);
+      font-size: 0.82rem;
+      padding: 8px 16px;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .disclaimer-bar strong { font-weight: 700; }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #1B365D 0%, #244C80 100%);
+      color: #FFFFFF;
+      padding: 20px 24px 16px;
+    }
+    .hero-inner { max-width: 1280px; margin: 0 auto; }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      color: #E2E8F0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+    .hero h1 { font-size: 1.45rem; font-weight: 700; line-height: 1.25; }
+    .hero p { font-size: 0.9rem; color: #E2E8F0; max-width: 780px; margin-top: 4px; }
+    .dev-chip {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: #F8FAFC;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    /* Global Control Bar */
+    .global-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .global-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .global-selectors { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .global-selectors label { font-size: 0.8rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .global-selectors select {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #F8FAFC;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .diag-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge-ok { background: #E6FFFA; color: #115E59; border-color: #99F6E4; }
+    .badge-warn { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+    .badge-bad { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+    .badge-info { background: #EFF6FF; color: #1E40AF; border-color: #BFDBFE; }
+
+    /* Container & Tabs */
+    .container { max-width: 1280px; margin: 16px auto; padding: 0 20px; }
+    .guide-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary-light);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .guide-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+    }
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .guide-step {
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+    }
+    .guide-step strong { color: var(--primary-light); display: block; margin-bottom: 2px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #475569;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--primary-light); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 3px 8px rgba(27,54,93,0.22);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 335px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-sticky { position: sticky; top: 68px; }
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .user-defined-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: #FFF7ED;
+      color: #C2410C;
+      border: 1px solid #FDBA74;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .model-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #93C5FD;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Presets */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+      min-height: 38px;
+    }
+    .preset-btn:hover { background: #E2E8F0; }
+    .preset-btn.active { background: #DBEAFE; border-color: var(--primary-light); color: #1E3A8A; }
+
+    /* Controls */
+    .ctrl { margin-bottom: 12px; }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+    .ctrl-val { color: var(--primary-light); font-weight: 700; }
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      accent-color: var(--primary-light);
+      cursor: pointer;
+    }
+    .ctrl input[type="number"], .ctrl select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      min-height: 40px;
+    }
+    .ctrl.user-box {
+      background: #FFFBF5;
+      border: 1px solid #FED7AA;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .ctrl-hint { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* Tooltip */
+    .tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: #334155;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: help;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .tip:hover::after, .tip:focus::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-size: 0.72rem;
+      font-weight: 400;
+      padding: 7px 9px;
+      border-radius: 8px;
+      line-height: 1.35;
+      z-index: 60;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    /* Buttons */
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary.dirty { background: #C2410C; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(194,65,12,0.45); } 50% { box-shadow: 0 0 0 6px rgba(194,65,12,0); } }
+    .btn-secondary { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+    .btn-outline { background: #FFFFFF; color: var(--primary); border: 1px solid var(--primary-light); }
+    .btn-sm { font-size: 0.78rem; padding: 6px 10px; min-height: 36px; }
+    .auto-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Alert Boxes */
+    .alert {
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.83rem;
+      margin-bottom: 12px;
+      line-height: 1.45;
+      border-left: 4px solid;
+    }
+    .alert-warn { background: #FFFBEB; border-color: #D97706; color: #78350F; }
+    .alert-danger { background: #FEF2F2; border-color: #DC2626; color: #7F1D1D; }
+    .alert-info { background: #EFF6FF; border-color: #2563EB; color: #1E3A8A; }
+    .alert-success { background: #F0FDF4; border-color: #16A34A; color: #14532D; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 13px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .kpi-main { font-size: 1.25rem; font-weight: 700; color: var(--primary); line-height: 1.2; }
+    .kpi-sub { font-size: 0.75rem; color: #475569; margin-top: 4px; line-height: 1.35; }
+    .pos { color: var(--gain) !important; }
+    .neg { color: var(--loss) !important; }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .chart-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .chart-card h3 { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .chart-wrap { position: relative; height: 270px; width: 100%; }
+    .chart-note { font-size: 0.73rem; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #F1F5F9; color: var(--primary); font-weight: 700; white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.ctr, th.ctr { text-align: center; }
+    tbody tr:hover { background: #F8FAFC; }
+
+    /* Narrative Box */
+    .narrative-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+    .narrative-box h4 { font-size: 0.9rem; color: var(--primary); margin-bottom: 5px; }
+    .narrative-box ul { margin-left: 18px; margin-top: 5px; }
+    .narrative-box li { margin-bottom: 3px; }
+
+    /* Accordion & Footer */
+    details.acc {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    details.acc summary {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    details.acc .acc-body { margin-top: 8px; font-size: 0.83rem; color: #334155; line-height: 1.55; }
+    details.acc ul { margin-left: 18px; }
+    details.acc li { margin-bottom: 4px; }
+
+    footer.site-footer {
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+    .footer-card {
+      background: #1B365D;
+      color: #E2E8F0;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 16px;
+    }
+    .footer-card h4 { color: #FFFFFF; font-size: 0.9rem; margin-bottom: 5px; }
+
+    /* Mobile Sticky Action Bar */
+    .mobile-action-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid #CBD5E1;
+      padding: 8px 12px;
+      z-index: 50;
+      gap: 8px;
+      box-shadow: 0 -2px 10px rgba(15,23,42,0.1);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+      .panel-sticky { position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .guide-steps { grid-template-columns: 1fr; }
+      .footer-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 16px 14px; }
+      .hero h1 { font-size: 1.18rem; }
+      .global-bar { padding: 8px 12px; position: static; }
+      .container { padding: 0 12px; }
+      .kpi-main { font-size: 1.08rem; }
+      .presets-grid { grid-template-columns: 1fr; }
+      .mobile-action-bar { display: flex; }
+      .mobile-action-bar .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Persistent Academic Integrity Banner -->
+<div class="disclaimer-bar">
+  <strong>คำเตือนด้านความซื่อสัตย์ทางวิชาการ (MVSD V1.0 — Synthetic Data Only):</strong>
+  แบบจำลองนี้ใช้สัมประสิทธิ์จาก<strong>ข้อมูลสังเคราะห์</strong> (ผลการตรวจสอบ 7.50/10 — <strong>CONDITIONAL PASS</strong>)
+  เพื่อสาธิตกลไกนโยบายและฝึกปฏิบัติเท่านั้น <strong>ไม่ใช่ผลสำรวจผู้บริโภค T-POP ในโลกจริง</strong>
+</div>
+
+<!-- Hero Header -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div>
+        <span class="hero-tag">ECON408 • Assignment 4.2 • Interactive Policy &amp; Pricing DSS</span>
+        <h1>T-POP Concert Economics DSS</h1>
+        <p>ระบบสนับสนุนการตัดสินใจเพื่อทดสอบว่า “หากราคาบัตรคอนเสิร์ตเปลี่ยน ค่าเดินทาง/ที่พักสูงขึ้น หรือจัดทัวร์ต่างจังหวัด” โอกาสในการซื้อ ความเต็มใจที่จะจ่าย (WTP) และความคุ้มค่าของผู้บริโภค (Consumer Surplus) ระหว่างคนกรุงเทพฯ กับคนต่างจังหวัดจะเปลี่ยนไปอย่างไร</p>
+      </div>
+      <div class="dev-chip">
+        <strong>ผู้พัฒนา:</strong> นางสาวสุจิรา วงค์กิติ<br/>
+        <strong>รหัสนักศึกษา:</strong> 671610421<br/>
+        <strong>วิธีวิจัย:</strong> SBDC CVM + Pooled Binary Logit
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Global Scenario & Model Selector Bar -->
+<div class="global-bar">
+  <div class="global-inner">
+    <div class="global-selectors">
+      <label>
+        ชุดข้อมูลจำลอง:
+        <select id="globalScenario">
+          <option value="Scenario_1_Ideal">S1: Ideal (เงื่อนไขสมบูรณ์ • แนะนำ)</option>
+          <option value="Scenario_2_Realistic">S2: Realistic (ใกล้เคียงโลกจริง)</option>
+          <option value="Scenario_3_Adverse">S3: Adverse (ท้าทาย/วิกฤต)</option>
+        </select>
+      </label>
+      <label>
+        โหมดแบบจำลอง:
+        <select id="globalModel">
+          <option value="Pooled_Logit">Pooled Logit (มาตรฐาน)</option>
+          <option value="CertaintyAdj_Pooled">Certainty ≥ 7/10 (คุมอคติ)</option>
+        </select>
+      </label>
+    </div>
+    <div class="diag-badges" id="globalBadges"></div>
+  </div>
+</div>
+
+<main class="container">
+  <!-- Collapsible Quick-Start Guide -->
+  <div class="guide-box">
+    <button class="guide-toggle" id="guideToggleBtn" type="button">
+      <span>💡 คำแนะนำการใช้งานฉบับย่อ (สำหรับผู้ไม่เคยอ่านรายงานวิจัย)</span>
+      <span id="guideArrow">ซ่อน ▲</span>
+    </button>
+    <div class="guide-steps" id="guideSteps">
+      <div class="guide-step">
+        <strong>ขั้นที่ 1: เลือกสถานการณ์</strong>
+        กดปุ่ม Preset ด้านซ้าย (เช่น ราคาบัตร +20% หรือ ทัวร์ภูมิภาค −60%) หรือเลื่อนสไลเดอร์เพื่อทดลองตั้งโจทย์เอง
+      </div>
+      <div class="guide-step">
+        <strong>ขั้นที่ 2: กด Run Simulation</strong>
+        ระบบจะคำนวณสมการ Binary Logit, WTP และ Consumer Surplus จริงแบบสด (หรือเปิด Auto-Run ให้กราฟขยับทันที)
+      </div>
+      <div class="guide-step">
+        <strong>ขั้นที่ 3: อ่านผลและเปรียบเทียบ</strong>
+        ดูการ์ดสรุป กราฟเทียบ กทม. vs ต่างจังหวัด กด “ปักหมุดเปรียบเทียบ” หลายทางเลือก หรือลองคำนวณราคาเต็มของตนเองในแท็บที่ 3
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="tab1" type="button">1. จำลองสถานการณ์ What-if</button>
+    <button class="tab-btn" data-tab="tab2" type="button">2. ทัวร์ภูมิภาค &amp; จุดคุ้มทุน</button>
+    <button class="tab-btn" data-tab="tab3" type="button">3. ราคาเต็มรายบุคคล (Becker)</button>
+    <button class="tab-btn" data-tab="tab4" type="button">4. ความโปร่งใส &amp; ผล MVSD</button>
+  </nav>
+
+  <!-- ==================== TAB 1: WHAT-IF & WELFARE LAB ==================== -->
+  <section id="tab1" class="tab-panel active">
+    <div id="scenarioAlertArea"></div>
+    <div class="workspace">
+      <!-- Input Panel -->
+      <aside class="panel panel-sticky">
+        <div class="panel-title">
+          <span>แผงปรับตัวแปรจำลอง</span>
+          <span class="model-tag">จากสมการวิจัย</span>
+        </div>
+
+        <div class="presets-grid">
+          <button class="preset-btn active" data-preset="base" type="button">ราคาฐาน (Baseline)</button>
+          <button class="preset-btn" data-preset="s1" type="button">S1: ราคาบัตร +20%</button>
+          <button class="preset-btn" data-preset="s2" type="button">S2: ต้นทุนแฝง +25%</button>
+          <button class="preset-btn" data-preset="s3" type="button">S3: ทัวร์ภูมิภาค −60%</button>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <span>ราคาบัตรฐาน (Base Ticket) <span class="tip" tabindex="0" data-tip="ราคาบัตรคอนเสิร์ตเริ่มต้นก่อนใส่ช็อก ช่วงที่เชื่อถือได้ของข้อมูลคือ 1,500–6,500 บาท">?</span></span>
+            <span class="ctrl-val tabular" id="lblBaseTicket">3,500 บาท</span>
+          </div>
+          <input type="range" id="inBaseTicket" min="1500" max="6500" step="100" value="3500" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <span>ช็อกราคาหน้าบัตร (%) <span class="tip" tabindex="0" data-tip="จำลองการขึ้น/ลดราคาบัตร เช่น +20% (เงินเฟ้อต้นทุนหรือ Dynamic Pricing)">?</span></span>
+            <span class="ctrl-val tabular" id="lblPriceShock">0%</span>
+          </div>
+          <input type="range" id="inPriceShock" min="-30" max="50" step="5" value="0" />
+          <div class="ctrl-hint tabular" id="lblFinalTicket">ราคาหลังช็อก: 3,500 บาท/ใบ</div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <span>ช็อกค่าใช้จ่ายแฝง (%) <span class="tip" tabindex="0" data-tip="จำลองกรณีค่าเดินทาง ค่าที่พัก หรือต้นทุนเวลาเพิ่มขึ้นทั้ง กทม. และต่างจังหวัด">?</span></span>
+            <span class="ctrl-val tabular" id="lblImpShock">0%</span>
+          </div>
+          <input type="range" id="inImpShock" min="0" max="50" step="5" value="0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <span>ลดต้นทุนแฝงจากการทัวร์ภูมิภาค (%) <span class="tip" tabindex="0" data-tip="ใช้เฉพาะกลุ่มต่างจังหวัด เช่น การขยายจัดคอนเสิร์ตไปหัวเมืองภูมิภาคลดต้นทุน 50–70%">?</span></span>
+            <span class="ctrl-val tabular" id="lblRegCut">0%</span>
+          </div>
+          <input type="range" id="inRegCut" min="0" max="70" step="5" value="0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <span>ปรับรายได้เฉลี่ยกลุ่มผู้บริโภค (%) <span class="tip" tabindex="0" data-tip="จำลองการเปลี่ยนแปลงกำลังซื้อเฉลี่ย (Normal Good: รายได้เพิ่ม → โอกาสซื้อเพิ่ม)">?</span></span>
+            <span class="ctrl-val tabular" id="lblIncAdj">0%</span>
+          </div>
+          <input type="range" id="inIncAdj" min="-30" max="50" step="5" value="0" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnRun1" type="button">▶ Run Simulation</button>
+          <button class="btn btn-secondary" id="btnReset1" type="button">↺ Reset to Default</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-sm" id="btnPin" type="button">＋ ปักหมุดเปรียบเทียบ</button>
+          <button class="btn btn-outline btn-sm" id="btnExportCsv" type="button">⬇ Export CSV</button>
+        </div>
+        <div class="auto-row">
+          <label style="cursor:pointer; display:flex; align-items:center; gap:6px;">
+            <input type="checkbox" id="chkAutoRun" checked /> คำนวณอัตโนมัติ (Auto-Run)
+          </label>
+          <span id="runStatusTxt">พร้อมใช้งาน</span>
+        </div>
+      </aside>
+
+      <!-- Results Dashboard -->
+      <div>
+        <div id="extrapAlertArea"></div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">โอกาสในการซื้อ P(Yes) <span class="tip" tabindex="0" data-tip="ความน่าจะเป็นในการซื้อบัตร ณ ราคาและต้นทุนจำลอง (Representative Profile)">?</span></div>
+            <div class="kpi-main tabular" id="kpiProbMain">—</div>
+            <div class="kpi-sub tabular" id="kpiProbSub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Mean WTP &amp; ขอบล่าง <span class="tip" tabindex="0" data-tip="WTP = ราคาสูงสุดที่ผู้บริโภคยอมจ่ายได้ แสดงคู่กับ Turnbull Lower-Bound เพื่อความรัดกุม">?</span></div>
+            <div class="kpi-main tabular" id="kpiWtpMain">—</div>
+            <div class="kpi-sub tabular" id="kpiWtpSub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">สวัสดิการที่เปลี่ยน ΔE(CS) <span class="tip" tabindex="0" data-tip="Consumer Surplus = ความคุ้มค่าสุทธิที่ผู้บริโภคได้รับเหนือราคาที่จ่ายจริง (หน่วย: บาท/คน/คอนเสิร์ต)">?</span></div>
+            <div class="kpi-main tabular" id="kpiCsMain">—</div>
+            <div class="kpi-sub tabular" id="kpiCsSub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">ความยืดหยุ่น (ε_B / ε_Imp) <span class="tip" tabindex="0" data-tip="หาก |ε| > 1 แปลว่าอ่อนไหวสูง เช่น ε = -2.0 หมายถึงราคาขึ้น 1% โอกาสซื้อลด ~2%">?</span></div>
+            <div class="kpi-main tabular" id="kpiElastMain">—</div>
+            <div class="kpi-sub tabular" id="kpiElastSub">—</div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>กราฟที่ 1: เส้นโค้งโอกาสซื้อบัตร P(Yes | Bid)</h3>
+            <div class="chart-wrap"><canvas id="chartDemand"></canvas></div>
+            <div class="chart-note">เทียบกลุ่ม กทม./ปริมณฑล (น้ำเงิน) กับต่างจังหวัด (ส้มแดง) พร้อมจุดข้อมูลสังเคราะห์จริง • เส้นประสีเทา = ราคาฐาน / เส้นทึบสีแดง = ราคาจำลองปัจจุบัน</div>
+          </div>
+          <div class="chart-card">
+            <h3>กราฟที่ 2: เทียบ ΔE(CS) สถานการณ์ปัจจุบัน vs 3 กรณีหลัก</h3>
+            <div class="chart-wrap"><canvas id="chartWelfare"></canvas></div>
+            <div class="chart-note">หน่วย: บาท/คน/คอนเสิร์ต (ค่าบวก = ผู้บริโภคได้ประโยชน์เพิ่ม / ค่าลบ = เสียสวัสดิการ)</div>
+          </div>
+        </div>
+
+        <!-- Current vs Baseline Comparison Table -->
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="panel-title">ตารางเปรียบเทียบ: สถานการณ์ฐาน (Baseline) vs สถานการณ์จำลองปัจจุบัน</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>กลุ่มผู้บริโภค</th>
+                  <th class="num">ราคาบัตรจำลอง (บาท)</th>
+                  <th class="num">ต้นทุนแฝงจำลอง (บาท)</th>
+                  <th class="num">โอกาสซื้อฐาน</th>
+                  <th class="num">โอกาสซื้อใหม่ (Δpp)</th>
+                  <th class="num">Mean WTP (บาท)</th>
+                  <th class="num">ΔE(CS) (บาท/คน)</th>
+                </tr>
+              </thead>
+              <tbody id="tblCompareBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pinned Comparison Table -->
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="panel-title">
+            <span>ตารางปักหมุดเปรียบเทียบหลายทางเลือก (Pinned Scenarios — สูงสุด 4 รายการ)</span>
+            <button class="btn btn-secondary btn-sm" id="btnClearPins" type="button">ล้างทั้งหมด</button>
+          </div>
+          <div class="table-wrap" id="pinnedWrap">
+            <p style="font-size:0.82rem; color:var(--muted);">ยังไม่มีรายการที่ปักหมุด — ปรับตัวแปรแล้วกดปุ่ม <strong>“＋ ปักหมุดเปรียบเทียบ”</strong> เพื่อวางเทียบข้างกัน</p>
+          </div>
+        </div>
+
+        <!-- Dynamic Narrative -->
+        <div class="narrative-box" id="narrativeBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: PROMOTER & POLICY BREAK-EVEN ==================== -->
+  <section id="tab2" class="tab-panel">
+    <div class="alert alert-info">
+      <strong>หมายเหตุที่มาของข้อมูล:</strong> ฝั่งอุปสงค์ (P̂(Yes) และ ΔE(CS)) ดึงจากสมการ Pooled Binary Logit ใน Assignment 4.1 (ข้อมูลสังเคราะห์) ส่วน<strong>ขนาดตลาดและต้นทุนทัวร์ด้านล่างเป็นค่าที่ผู้ใช้กำหนดเอง (User-Defined Inputs)</strong> เพราะโครงร่างงานวิจัยยังไม่มีข้อมูลต้นทุนจริงของค่ายเพลง
+    </div>
+    <div class="workspace">
+      <aside class="panel panel-sticky">
+        <div class="panel-title">
+          <span>ตัวแปรจัดทัวร์ภูมิภาค</span>
+          <span class="user-defined-tag">User-Defined</span>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <span>ราคาบัตรที่วางแผนขาย (บาท)</span>
+            <span class="ctrl-val tabular" id="lblTourPrice">3,500 บาท</span>
+          </div>
+          <input type="range" id="inTourPrice" min="1500" max="6500" step="50" value="3500" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <span>ลดต้นทุนแฝงในจังหวัดเป้าหมาย (%)</span>
+            <span class="ctrl-val tabular" id="lblTourCut">60%</span>
+          </div>
+          <input type="range" id="inTourCut" min="30" max="75" step="5" value="60" />
+        </div>
+
+        <div class="ctrl user-box">
+          <div class="ctrl-head"><span>ฐานแฟนคลับเป้าหมายในภูมิภาค (คน)</span></div>
+          <input type="number" id="inNTarget" min="100" max="200000" step="500" value="10000" />
+        </div>
+
+        <div class="ctrl user-box">
+          <div class="ctrl-head"><span>ต้นทุนคงที่ทัวร์ภูมิภาค F_reg (บาท)</span></div>
+          <input type="number" id="inFReg" min="0" max="100000000" step="100000" value="4000000" />
+        </div>
+
+        <div class="ctrl user-box">
+          <div class="ctrl-head"><span>ต้นทุนผันแปรต่อบัตร MC (บาท/ใบ)</span></div>
+          <input type="number" id="inMC" min="0" max="5000" step="50" value="500" />
+        </div>
+
+        <div class="ctrl user-box">
+          <div class="ctrl-head"><span>งบอุดหนุนสถานที่ภาครัฐ S_gov (บาท)</span></div>
+          <input type="number" id="inSGov" min="0" max="50000000" step="100000" value="1500000" />
+          <div class="ctrl-hint">กรอก 0 เพื่อทดสอบกรณีไม่มีงบอุดหนุน (ระบบจัดการหารด้วยศูนย์อย่างปลอดภัย)</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnRun2" type="button">▶ คำนวณ &amp; หา P*</button>
+          <button class="btn btn-secondary" id="btnReset2" type="button">↺ Reset</button>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btnApplyOptP" style="width:100%; margin-top:8px;" type="button">★ ใช้ราคาทำกำไรสูงสุด (Apply P*)</button>
+      </aside>
+
+      <div>
+        <div id="tourDecisionBanner"></div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">ยอดผู้ชมจำลอง (Q_reg)</div>
+            <div class="kpi-main tabular" id="kpiQReg">—</div>
+            <div class="kpi-sub tabular" id="kpiQRegSub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">กำไรสุทธิ (ไม่รับ / รับอุดหนุน)</div>
+            <div class="kpi-main tabular" id="kpiProfit">—</div>
+            <div class="kpi-sub tabular" id="kpiProfitSub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">ราคาทำกำไรสูงสุด (P*)</div>
+            <div class="kpi-main tabular" id="kpiOptP">—</div>
+            <div class="kpi-sub tabular" id="kpiOptPSub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Social Welfare &amp; BCR</div>
+            <div class="kpi-main tabular" id="kpiBcr">—</div>
+            <div class="kpi-sub tabular" id="kpiBcrSub">—</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3>กราฟที่ 3: เส้นกำไรส่วนเพิ่มจากการทัวร์ภูมิภาค ΔΠ_reg ตามระดับราคาบัตร (Rockonomics)</h3>
+          <div class="chart-wrap" style="height:310px;"><canvas id="chartProfit"></canvas></div>
+          <div class="chart-note">สมการ: ΔΠ_reg(P) = (P − MC) × N_target × P_prov(Yes | P, C_imp^tour) − (F_reg − S_gov) • เส้นแนวนอนที่ 0 = จุดคุ้มทุน (Break-Even)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: BECKER PERSONAL FULL-PRICE CALCULATOR ==================== -->
+  <section id="tab3" class="tab-panel">
+    <div class="workspace">
+      <aside class="panel panel-sticky">
+        <div class="panel-title">
+          <span>ข้อมูลการเดินทางของฉัน</span>
+          <span class="model-tag">Becker (1965)</span>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>พื้นที่พำนัก</span></div>
+          <select id="inPerRegion">
+            <option value="1" selected>ต่างจังหวัด (ต้องเดินทางข้ามจังหวัด)</option>
+            <option value="0">กรุงเทพฯ และปริมณฑล</option>
+          </select>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>ราคาหน้าบัตรคอนเสิร์ต (บาท)</span></div>
+          <input type="number" id="inPerTicket" min="0" max="30000" step="100" value="3500" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>รายได้ / ค่าขนมต่อเดือน (บาท)</span></div>
+          <input type="number" id="inPerIncome" min="1000" max="300000" step="1000" value="15000" />
+        </div>
+
+        <div class="btn-row" style="margin-top:0;">
+          <div class="ctrl">
+            <div class="ctrl-head"><span>อายุ (ปี)</span></div>
+            <input type="number" id="inPerAge" min="18" max="65" step="1" value="21" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><span>การศึกษา</span></div>
+            <select id="inPerEdu">
+              <option value="1">มัธยม/ปวช.</option>
+              <option value="2" selected>กำลังเรียน ป.ตรี</option>
+              <option value="3">ปริญญาตรี</option>
+              <option value="4">สูงกว่า ป.ตรี</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>วัตถุประสงค์การเดินทาง</span></div>
+          <select id="inPerMP">
+            <option value="0" selected>มาดูคอนเสิร์ตอย่างเดียว</option>
+            <option value="1">พ่วงท่องเที่ยว / กิจกรรมอื่นด้วย</option>
+          </select>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>ค่าเดินทางไป-กลับ (บาท)</span></div>
+          <input type="number" id="inPerTravel" min="0" max="30000" step="100" value="2500" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>ค่าที่พักค้างคืน (บาท)</span></div>
+          <input type="number" id="inPerAccom" min="0" max="30000" step="100" value="1600" />
+        </div>
+
+        <div class="btn-row" style="margin-top:0;">
+          <div class="ctrl">
+            <div class="ctrl-head"><span>เวลาเดินทาง (ชม.)</span></div>
+            <input type="number" id="inPerHours" min="0.5" max="48" step="0.5" value="10" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><span>ค่าน้ำหนักเวลา ρ_w <span class="tip" tabindex="0" data-tip="สัดส่วนมูลค่าเงาของเวลาเดินทางเทียบค่าจ้างรายชั่วโมง (ค่ามาตรฐานในงานวิจัย = 0.50)">?</span></span></div>
+            <input type="number" id="inPerRho" min="0" max="1" step="0.1" value="0.5" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnRun3" type="button">▶ คำนวณราคาเต็ม</button>
+          <button class="btn btn-secondary" id="btnReset3" type="button">↺ Reset</button>
+        </div>
+      </aside>
+
+      <div>
+        <div id="perBudgetAlert"></div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">ราคาเต็มที่แท้จริง (Full Price)</div>
+            <div class="kpi-main tabular" id="kpiPerFull">—</div>
+            <div class="kpi-sub tabular" id="kpiPerRatio">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">สัดส่วนต่อรายได้รายเดือน</div>
+            <div class="kpi-main tabular" id="kpiPerShare">—</div>
+            <div class="kpi-sub tabular" id="kpiPerTime">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">โอกาสซื้อ &amp; WTP อ้างอิง</div>
+            <div class="kpi-main tabular" id="kpiPerProb">—</div>
+            <div class="kpi-sub tabular" id="kpiPerWtp">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">หากจัดงานใกล้บ้าน (−60%)</div>
+            <div class="kpi-main tabular pos" id="kpiPerSave">—</div>
+            <div class="kpi-sub tabular" id="kpiPerSaveSub">—</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3>กราฟที่ 4: เปรียบเทียบโครงสร้างราคาเต็ม — จัดที่ กทม. vs จัดทัวร์ใกล้บ้าน (ลดต้นทุนแฝง 60%)</h3>
+          <div class="chart-wrap" style="height:290px;"><canvas id="chartBecker"></canvas></div>
+          <div class="chart-note">สมการ Becker (1965): π_c = ราคาบัตร + ค่าเดินทาง + ค่าที่พัก + (ρ_w × รายได้/160 × ชั่วโมงเดินทาง)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: TRANSPARENCY & MVSD 4.1 AUDIT ==================== -->
+  <section id="tab4" class="tab-panel">
+    <div class="alert alert-warn">
+      <strong>ผลการตรวจสอบระเบียบวิธีวิจัย (Assignment 4.1 — MVSD V1.0):</strong>
+      ได้คะแนนเฉลี่ย <strong>7.50 / 10.00 (CONDITIONAL PASS)</strong> • Software Verification <strong>5/5 PASS</strong> •
+      อย่างไรก็ตาม ที่ขนาดตัวอย่าง N=260 อำนาจการทดสอบของค่าใช้จ่ายแฝงยังมีเพียง <strong>43.8%</strong> (ใน Pooled) และ <strong>4.8%</strong> (ใน Split BKK)
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>โปรไฟล์คะแนนตรวจสอบระเบียบวิธีวิจัย 6 ด้าน (0–10)</h3>
+        <div class="chart-wrap" style="height:280px;"><canvas id="chartRadar"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>อำนาจการทดสอบของ ImplicitCost (Monte Carlo M=500)</h3>
+        <div class="chart-wrap" style="height:280px;"><canvas id="chartPower"></canvas></div>
+        <div class="chart-note">เส้นเป้าหมายมาตรฐานอยู่ที่ 80% — แบบจำลอง Pooled ต้องขยายขนาดตัวอย่างสู่ N ≈ 550–800 ราย</div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="panel-title">ตารางสัมประสิทธิ์ทางเศรษฐมิติที่ใช้จริงใน DSS (ชุดข้อมูลและโหมดที่เลือกอยู่ด้านบน)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ตัวแปร</th>
+              <th class="num">Coef (θ̂)</th>
+              <th class="num">Std. Err.</th>
+              <th class="num">p-value</th>
+              <th class="ctr">นัยสำคัญ</th>
+              <th>หน่วยและบทบาท</th>
+            </tr>
+          </thead>
+          <tbody id="tblCoefBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="panel-title">ผลการตรวจสอบความถูกต้องของโปรแกรม (5/5 PASS)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>การตรวจสอบ</th>
+              <th>ตัวชี้วัด</th>
+              <th class="num">ค่าที่วัดได้</th>
+              <th class="ctr">เกณฑ์</th>
+              <th class="ctr">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="tblVerifBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">เปรียบเทียบแบบจำลองหลักกับ Benchmarks (Multi-Seed M=50/Scenario)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Model</th>
+              <th class="num">Mean AIC</th>
+              <th class="num">Mean Brier</th>
+              <th class="num">Prob นอก [0,1]</th>
+              <th class="num">BKK Bias / RMSE</th>
+              <th class="num">Prov Bias / RMSE</th>
+            </tr>
+          </thead>
+          <tbody id="tblBenchBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Assumptions & Limitations Accordion (Accessible on All Tabs) -->
+  <div style="margin-top:16px;">
+    <details class="acc">
+      <summary>⚠ สมมติฐานหลักและข้อจำกัดสำคัญของแบบจำลอง (ควรอ่านก่อนนำผลไปอ้างอิง)</summary>
+      <div class="acc-body">
+        <ul>
+          <li><strong>ข้อมูลสังเคราะห์เท่านั้น:</strong> สัมประสิทธิ์ทั้งหมดมาจากชุดข้อมูลจำลอง MVSD V1.0 (Assignment 4.1) เพื่อทดสอบระเบียบวิธีวิจัยก่อนเก็บข้อมูลจริง ห้ามนำไปอ้างว่าเป็นพฤติกรรมจริงของผู้บริโภค T-POP ในประเทศไทย</li>
+          <li><strong>ความไม่แน่นอนและ Power ต่ำ:</strong> ที่ขนาดตัวอย่าง N=260 อำนาจการทดสอบของ ImplicitCost อยู่ที่ 43.8% (S1), 36% (S2) และ 16% (S3) ทำให้ช่วงความเชื่อมั่น 95% ของ What-if 2 และ 3 คร่อมศูนย์ใน S2–S3</li>
+          <li><strong>ความเสี่ยง Zero-WTP Spike &amp; VIF:</strong> หากผู้บริโภคจริงมี Zero-WTP เกิน 15–20% (เช่น S3) แบบจำลอง Binary Logit ปกติจะประมาณค่า WTP ต่างจังหวัดสูงเกินจริงถึง +49.3% โดยที่ Hosmer-Lemeshow และ Link Test ไม่สามารถเตือนได้</li>
+          <li><strong>กรอบ Partial Equilibrium:</strong> ยังไม่รวมการปรับราคาโรงแรม/ตั๋วเครื่องบินช่วงวันงาน คุณภาพโซนที่นั่ง (VIP vs บัตรดอย) ความจุฮอลล์ หรือตลาดรองบัตรผี</li>
+          <li><strong>การแยก Correlation vs. Causality:</strong> เฉพาะราคาบัตรเสนอ (Bid) เท่านั้นที่สุ่มแจกจ่ายอย่างอิสระ จึงตีความเชิงเหตุผลแบบทดลองได้ ส่วนค่าใช้จ่ายแฝงและรายได้เป็นความสัมพันธ์เชิงสังเกตการณ์</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="footer-card">
+    <div>
+      <h4>ข้อมูลผู้พัฒนา (Developer)</h4>
+      <p>
+        <strong>นางสาวสุจิรา วงค์กิติ</strong><br/>
+        รหัสนักศึกษา: <strong>671610421</strong><br/>
+        กระบวนวิชา: ECON408 ระเบียบวิธีวิจัยทางเศรษฐศาสตร์<br/>
+        Assignment 4.2: Research-to-DSS Web Application (Static Client-Side)
+      </p>
+    </div>
+    <div>
+      <h4>ข้อมูลอ้างอิงงานวิจัยและทฤษฎีหลัก</h4>
+      <p>
+        • โครงร่างวิจัย: <em>ผลกระทบสมมติของราคาบัตรคอนเสิร์ตและค่าใช้จ่ายแฝงต่อความเต็มใจที่จะจ่ายและส่วนเกินผู้บริโภคของกลุ่มผู้บริโภคอุตสาหกรรมดนตรีป๊อปไทย (T-POP) ในประเทศไทย</em> (และผล MVSD V1.0)<br/>
+        • Becker (1965) Full-Price Model • McFadden (1974) Random Utility Theory • Kahneman &amp; Tversky (1979) Prospect Theory • Small &amp; Rosen (1981) Log-sum Welfare • Hanemann (1984) CVM WTP • Krueger (2005) Rockonomics
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- Mobile Sticky Action Bar -->
+<div class="mobile-action-bar" id="mobileBar">
+  <button class="btn btn-primary" id="btnMobileRun" type="button">▶ Run</button>
+  <button class="btn btn-secondary" id="btnMobileReset" type="button">↺ Reset</button>
+</div>
+
+<script>
+// ============================================================================
+// EMBEDDED VERIFIED DATA FROM ASSIGNMENT 4.1 (MVSD_Research_Package/05_Results)
+// ============================================================================
+const DSS_DATA = {"scenarios":{"Scenario_1_Ideal":{"label_th":"S1: Ideal (เงื่อนไขสมบูรณ์)","clean_n":258,"bkk_profile":{"n":129,"ImplicitCost_k":0.517318,"Income_k":22.68062,"Age":23.651163,"Education":2.620155,"MultiPurpose":0.147287,"Region":0},"prov_profile":{"n":129,"ImplicitCost_k":3.545868,"Income_k":20.724806,"Age":23.899225,"Education":2.596899,"MultiPurpose":0.472868,"Region":1},"emp_yes":{"BKK/Metro":[{"x":1500,"y":0.8182},{"x":2500,"y":0.7727},{"x":3500,"y":0.4545},{"x":4500,"y":0.2727},{"x":5500,"y":0.2},{"x":6500,"y":0.0952}],"Provincial":[{"x":1500,"y":0.5714},{"x":2500,"y":0.4091},{"x":3500,"y":0.2727},{"x":4500,"y":0.1364},{"x":5500,"y":0.0952},{"x":6500,"y":0.0}]},"models":{"Pooled_Logit":{"params":{"const":2.42586,"Bid_k":-0.797972,"ImplicitCost_k":-0.584933,"Region":0.544052,"Income_k":0.062229,"Age":-0.044819,"Education":0.107241,"MultiPurpose":0.262585},"se":{"const":1.185051,"Bid_k":0.115626,"ImplicitCost_k":0.212084,"Region":0.680565,"Income_k":0.021769,"Age":0.041416,"Education":0.194706,"MultiPurpose":0.381059},"pvalues":{"const":0.040653,"Bid_k":0.0,"ImplicitCost_k":0.005815,"Region":0.424052,"Income_k":0.004256,"Age":0.279176,"Education":0.581782,"MultiPurpose":0.490765},"pseudo_r2":0.2956,"loglik":-117.09,"hl_p":0.6884},"CertaintyAdj_Pooled":{"params":{"const":2.328571,"Bid_k":-0.916239,"ImplicitCost_k":-0.601365,"Region":0.753276,"Income_k":0.069986,"Age":-0.044756,"Education":0.170481,"MultiPurpose":0.192267},"se":{"const":1.223663,"Bid_k":0.127705,"ImplicitCost_k":0.217757,"Region":0.702526,"Income_k":0.022847,"Age":0.0432,"Education":0.202537,"MultiPurpose":0.391852},"pvalues":{"const":0.057047,"Bid_k":0.0,"ImplicitCost_k":0.005751,"Region":0.283612,"Income_k":0.00219,"Age":0.300196,"Education":0.39994,"MultiPurpose":0.623666},"pseudo_r2":0.3317,"loglik":-109.27,"hl_p":0.541}},"wtp":{"Pooled_Logit":{"BKK/Metro":{"mean_wtp":3576.1,"median_wtp":3501.7,"ci95_low":3109.6,"ci95_high":4102.0,"turnbull_lb":3022.5,"pava_merges":0,"cert_recoded":0},"Provincial":{"mean_wtp":2149.6,"median_wtp":1901.1,"ci95_low":1636.4,"ci95_high":2670.0,"turnbull_lb":1770.6,"pava_merges":0,"cert_recoded":0}},"CertaintyAdj_Pooled":{"BKK/Metro":{"mean_wtp":3349.4,"median_wtp":3297.5,"ci95_low":2890.2,"ci95_high":3842.5,"turnbull_lb":3022.5,"pava_merges":0,"cert_recoded":4},"Provincial":{"mean_wtp":2191.7,"median_wtp":2034.4,"ci95_low":1704.0,"ci95_high":2680.2,"turnbull_lb":1770.6,"pava_merges":0,"cert_recoded":4}}},"whatif":{"BKK/Metro":{"Baseline (Ticket=3,500 THB)":{"p_yes":0.4996,"delta_p":0.0,"e_cs":910.6,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-1.398,"elast_imp":-0.15},"S1_PriceShock_+20pct":{"p_yes":0.3712,"delta_p":-0.1284,"e_cs":606.3,"delta_cs":-304.3,"ci_low":-376.3,"ci_high":-242.2,"elast_bid":-1.398,"elast_imp":-0.15},"S2_ImplicitCostShock_+25pct":{"p_yes":0.4818,"delta_p":-0.0178,"e_cs":863.9,"delta_cs":-46.7,"ci_low":-85.3,"ci_high":-12.3,"elast_bid":-1.398,"elast_imp":-0.15},"S3_RegionalTour_-50pct":{"p_yes":0.4996,"delta_p":0.0,"e_cs":910.6,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-1.398,"elast_imp":-0.15},"S3_RegionalTour_-60pct":{"p_yes":0.4996,"delta_p":0.0,"e_cs":910.6,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-1.398,"elast_imp":-0.15},"S3_RegionalTour_-70pct":{"p_yes":0.4996,"delta_p":0.0,"e_cs":910.6,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-1.398,"elast_imp":-0.15}},"Provincial":{"Baseline (Ticket=3,500 THB)":{"p_yes":0.2513,"delta_p":0.0,"e_cs":388.4,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-2.091,"elast_imp":-1.632},"S1_PriceShock_+20pct":{"p_yes":0.1683,"delta_p":-0.0829,"e_cs":242.8,"delta_cs":-145.6,"ci_low":-209.4,"ci_high":-103.8,"elast_bid":-2.091,"elast_imp":-1.632},"S2_ImplicitCostShock_+25pct":{"p_yes":0.1836,"delta_p":-0.0677,"e_cs":272.6,"delta_cs":-115.8,"ci_low":-212.8,"ci_high":-43.0,"elast_bid":-2.091,"elast_imp":-1.632},"S3_RegionalTour_-50pct":{"p_yes":0.4465,"delta_p":0.1953,"e_cs":789.4,"delta_cs":401.0,"ci_low":103.5,"ci_high":823.4,"elast_bid":-2.091,"elast_imp":-1.632},"S3_RegionalTour_-60pct":{"p_yes":0.4932,"delta_p":0.2419,"e_cs":905.5,"delta_cs":517.1,"ci_low":127.2,"ci_high":1086.9,"elast_bid":-2.091,"elast_imp":-1.632},"S3_RegionalTour_-70pct":{"p_yes":0.5407,"delta_p":0.2895,"e_cs":1035.5,"delta_cs":647.1,"ci_low":152.0,"ci_high":1387.6,"elast_bid":-2.091,"elast_imp":-1.632}}},"diag":{"max_vif":4.01,"roc_auc":0.847,"brier":0.1469,"hl_p":0.6884,"link_p":0.2613,"poolable_p":0.9573,"ms100_power_imp":43.0,"ms100_bias_bkk":-0.83,"ms100_bias_prov":1.78,"ms100_sign_ok":95.0,"true_wtp_bkk":3363.0,"true_wtp_prov":1928.0}},"Scenario_2_Realistic":{"label_th":"S2: Realistic (ใกล้เคียงจริง)","clean_n":253,"bkk_profile":{"n":128,"ImplicitCost_k":0.501383,"Income_k":26.363281,"Age":24.75,"Education":2.96875,"MultiPurpose":0.101562,"Region":0},"prov_profile":{"n":125,"ImplicitCost_k":4.954568,"Income_k":22.9536,"Age":24.664,"Education":2.752,"MultiPurpose":0.536,"Region":1},"emp_yes":{"BKK/Metro":[{"x":1500,"y":0.8095},{"x":2500,"y":0.7273},{"x":3500,"y":0.3636},{"x":4500,"y":0.5714},{"x":5500,"y":0.2857},{"x":6500,"y":0.1905}],"Provincial":[{"x":1500,"y":0.4091},{"x":2500,"y":0.3333},{"x":3500,"y":0.2},{"x":4500,"y":0.1818},{"x":5500,"y":0.0},{"x":6500,"y":0.1}]},"models":{"Pooled_Logit":{"params":{"const":0.475892,"Bid_k":-0.590187,"ImplicitCost_k":-0.242644,"Region":-0.634436,"Income_k":0.013589,"Age":-0.034473,"Education":0.809005,"MultiPurpose":0.407375},"se":{"const":1.076155,"Bid_k":0.103264,"ImplicitCost_k":0.18263,"Region":0.8914,"Income_k":0.025433,"Age":0.045243,"Education":0.237603,"MultiPurpose":0.411629},"pvalues":{"const":0.658333,"Bid_k":0.0,"ImplicitCost_k":0.183975,"Region":0.476632,"Income_k":0.59312,"Age":0.446087,"Education":0.000662,"MultiPurpose":0.322338},"pseudo_r2":0.2497,"loglik":-123.11,"hl_p":0.8704},"CertaintyAdj_Pooled":{"params":{"const":-1.548741,"Bid_k":-0.70599,"ImplicitCost_k":-0.195181,"Region":-0.72452,"Income_k":0.042829,"Age":-0.022607,"Education":1.047555,"MultiPurpose":0.167739},"se":{"const":1.199655,"Bid_k":0.12163,"ImplicitCost_k":0.217611,"Region":1.055441,"Income_k":0.028317,"Age":0.049339,"Education":0.286397,"MultiPurpose":0.475654},"pvalues":{"const":0.196708,"Bid_k":0.0,"ImplicitCost_k":0.369759,"Region":0.492422,"Income_k":0.130407,"Age":0.646815,"Education":0.000254,"MultiPurpose":0.724352},"pseudo_r2":0.311,"loglik":-100.05,"hl_p":0.0731}},"wtp":{"Pooled_Logit":{"BKK/Metro":{"mean_wtp":4062.7,"median_wtp":3901.1,"ci95_low":3498.7,"ci95_high":4812.6,"turnbull_lb":3348.0,"pava_merges":1,"cert_recoded":0},"Provincial":{"mean_wtp":1699.0,"median_wtp":924.6,"ci95_low":1185.0,"ci95_high":2317.8,"turnbull_lb":1428.8,"pava_merges":1,"cert_recoded":0}},"CertaintyAdj_Pooled":{"BKK/Metro":{"mean_wtp":3075.2,"median_wtp":2903.7,"ci95_low":2569.9,"ci95_high":3658.5,"turnbull_lb":3348.0,"pava_merges":1,"cert_recoded":23},"Provincial":{"mean_wtp":1098.1,"median_wtp":223.8,"ci95_low":688.8,"ci95_high":1701.1,"turnbull_lb":1428.8,"pava_merges":1,"cert_recoded":23}}},"whatif":{"BKK/Metro":{"Baseline (Ticket=3,500 THB)":{"p_yes":0.5558,"delta_p":0.0,"e_cs":1490.3,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-0.918,"elast_imp":-0.054},"S1_PriceShock_+20pct":{"p_yes":0.4636,"delta_p":-0.0921,"e_cs":1133.4,"delta_cs":-356.9,"ci_low":-417.6,"ci_high":-292.8,"elast_bid":-0.918,"elast_imp":-0.054},"S2_ImplicitCostShock_+25pct":{"p_yes":0.5491,"delta_p":-0.0067,"e_cs":1461.9,"delta_cs":-28.4,"ci_low":-78.4,"ci_high":13.1,"elast_bid":-0.918,"elast_imp":-0.054},"S3_RegionalTour_-50pct":{"p_yes":0.5558,"delta_p":0.0,"e_cs":1490.3,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-0.918,"elast_imp":-0.054},"S3_RegionalTour_-60pct":{"p_yes":0.5558,"delta_p":0.0,"e_cs":1490.3,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-0.918,"elast_imp":-0.054},"S3_RegionalTour_-70pct":{"p_yes":0.5558,"delta_p":0.0,"e_cs":1490.3,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-0.918,"elast_imp":-0.054}},"Provincial":{"Baseline (Ticket=3,500 THB)":{"p_yes":0.2098,"delta_p":0.0,"e_cs":426.5,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-1.632,"elast_imp":-0.968},"S1_PriceShock_+20pct":{"p_yes":0.1545,"delta_p":-0.0553,"e_cs":299.7,"delta_cs":-126.8,"ci_low":-184.7,"ci_high":-86.3,"elast_bid":-1.632,"elast_imp":-0.968},"S2_ImplicitCostShock_+25pct":{"p_yes":0.1707,"delta_p":-0.0391,"e_cs":337.7,"delta_cs":-88.8,"ci_low":-231.5,"ci_high":66.6,"elast_bid":-1.632,"elast_imp":-0.968},"S3_RegionalTour_-50pct":{"p_yes":0.3087,"delta_p":0.0989,"e_cs":675.4,"delta_cs":248.9,"ci_low":-111.8,"ci_high":857.2,"elast_bid":-1.632,"elast_imp":-0.968},"S3_RegionalTour_-60pct":{"p_yes":0.3316,"delta_p":0.1218,"e_cs":738.8,"delta_cs":312.3,"ci_low":-131.1,"ci_high":1117.8,"elast_bid":-1.632,"elast_imp":-0.968},"S3_RegionalTour_-70pct":{"p_yes":0.3553,"delta_p":0.1456,"e_cs":807.3,"delta_cs":380.9,"ci_low":-149.5,"ci_high":1418.7,"elast_bid":-1.632,"elast_imp":-0.968}}},"diag":{"max_vif":6.76,"roc_auc":0.8223,"brier":0.1609,"hl_p":0.8704,"link_p":0.9772,"poolable_p":0.6047,"ms100_power_imp":36.0,"ms100_bias_bkk":13.08,"ms100_bias_prov":17.42,"ms100_sign_ok":96.0,"true_wtp_bkk":3397.0,"true_wtp_prov":1598.0}},"Scenario_3_Adverse":{"label_th":"S3: Adverse (ท้าทาย/วิกฤต)","clean_n":219,"bkk_profile":{"n":112,"ImplicitCost_k":0.520179,"Income_k":25.479464,"Age":24.705357,"Education":2.482143,"MultiPurpose":0.0625,"Region":0},"prov_profile":{"n":107,"ImplicitCost_k":5.171673,"Income_k":23.324299,"Age":24.495327,"Education":2.420561,"MultiPurpose":0.514019,"Region":1},"emp_yes":{"BKK/Metro":[{"x":1500,"y":0.7222},{"x":2500,"y":0.5789},{"x":3500,"y":0.6667},{"x":4500,"y":0.3889},{"x":5500,"y":0.0},{"x":6500,"y":0.0}],"Provincial":[{"x":1500,"y":0.6},{"x":2500,"y":0.3},{"x":3500,"y":0.2778},{"x":4500,"y":0.1053},{"x":5500,"y":0.05},{"x":6500,"y":0.0}]},"models":{"Pooled_Logit":{"params":{"const":2.663868,"Bid_k":-0.87731,"ImplicitCost_k":-0.371049,"Region":0.300023,"Income_k":0.074657,"Age":-0.024048,"Education":-0.364671,"MultiPurpose":0.484188},"se":{"const":1.305377,"Bid_k":0.136003,"ImplicitCost_k":0.189802,"Region":0.887596,"Income_k":0.084907,"Age":0.050142,"Education":0.708067,"MultiPurpose":0.495047},"pvalues":{"const":0.041282,"Bid_k":0.0,"ImplicitCost_k":0.050592,"Region":0.73535,"Income_k":0.379248,"Age":0.631507,"Education":0.606536,"MultiPurpose":0.328043},"pseudo_r2":0.2876,"loglik":-96.65,"hl_p":0.108},"CertaintyAdj_Pooled":{"params":{"const":1.607742,"Bid_k":-1.047418,"ImplicitCost_k":-0.21423,"Region":-0.896456,"Income_k":0.098617,"Age":-0.021673,"Education":-0.28866,"MultiPurpose":0.951601},"se":{"const":1.453715,"Bid_k":0.177164,"ImplicitCost_k":0.220072,"Region":1.046438,"Income_k":0.099312,"Age":0.057774,"Education":0.819881,"MultiPurpose":0.607711},"pvalues":{"const":0.268746,"Bid_k":0.0,"ImplicitCost_k":0.330329,"Region":0.391625,"Income_k":0.32071,"Age":0.707562,"Education":0.724782,"MultiPurpose":0.117377},"pseudo_r2":0.3336,"loglik":-75.89,"hl_p":0.7249}},"wtp":{"Pooled_Logit":{"BKK/Metro":{"mean_wtp":3371.0,"median_wtp":3310.2,"ci95_low":2875.7,"ci95_high":3889.7,"turnbull_lb":2722.2,"pava_merges":1,"cert_recoded":0},"Provincial":{"mean_wtp":1998.7,"median_wtp":1782.0,"ci95_low":1445.4,"ci95_high":2557.9,"turnbull_lb":1633.0,"pava_merges":0,"cert_recoded":0}},"CertaintyAdj_Pooled":{"BKK/Metro":{"mean_wtp":2744.5,"median_wtp":2689.0,"ci95_low":2264.4,"ci95_high":3200.6,"turnbull_lb":2722.2,"pava_merges":1,"cert_recoded":21},"Provincial":{"mean_wtp":1370.1,"median_wtp":1110.4,"ci95_low":841.6,"ci95_high":1934.1,"turnbull_lb":1633.0,"pava_merges":0,"cert_recoded":21}}},"whatif":{"BKK/Metro":{"Baseline (Ticket=3,500 THB)":{"p_yes":0.4594,"delta_p":0.0,"e_cs":711.3,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-1.66,"elast_imp":-0.104},"S1_PriceShock_+20pct":{"p_yes":0.3176,"delta_p":-0.1418,"e_cs":440.5,"delta_cs":-270.8,"ci_low":-350.9,"ci_high":-206.7,"elast_bid":-1.66,"elast_imp":-0.104},"S2_ImplicitCostShock_+25pct":{"p_yes":0.4476,"delta_p":-0.0117,"e_cs":686.4,"delta_cs":-24.9,"ci_low":-52.7,"ci_high":0.1,"elast_bid":-1.66,"elast_imp":-0.104},"S3_RegionalTour_-50pct":{"p_yes":0.4594,"delta_p":0.0,"e_cs":711.3,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-1.66,"elast_imp":-0.104},"S3_RegionalTour_-60pct":{"p_yes":0.4594,"delta_p":0.0,"e_cs":711.3,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-1.66,"elast_imp":-0.104},"S3_RegionalTour_-70pct":{"p_yes":0.4594,"delta_p":0.0,"e_cs":711.3,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-1.66,"elast_imp":-0.104}},"Provincial":{"Baseline (Ticket=3,500 THB)":{"p_yes":0.2025,"delta_p":0.0,"e_cs":267.9,"delta_cs":0.0,"ci_low":0.0,"ci_high":0.0,"elast_bid":-2.449,"elast_imp":-1.586},"S1_PriceShock_+20pct":{"p_yes":0.1244,"delta_p":-0.0781,"e_cs":155.2,"delta_cs":-112.7,"ci_low":-181.6,"ci_high":-72.0,"elast_bid":-2.449,"elast_imp":-1.586},"S2_ImplicitCostShock_+25pct":{"p_yes":0.147,"delta_p":-0.0555,"e_cs":188.7,"delta_cs":-79.2,"ci_low":-193.9,"ci_high":1.2,"elast_bid":-2.449,"elast_imp":-1.586},"S3_RegionalTour_-50pct":{"p_yes":0.3725,"delta_p":0.1699,"e_cs":545.7,"delta_cs":277.9,"ci_low":-2.4,"ci_high":820.1,"elast_bid":-2.449,"elast_imp":-1.586},"S3_RegionalTour_-60pct":{"p_yes":0.4156,"delta_p":0.2131,"e_cs":627.8,"delta_cs":359.9,"ci_low":-2.9,"ci_high":1100.4,"elast_bid":-2.449,"elast_imp":-1.586},"S3_RegionalTour_-70pct":{"p_yes":0.4607,"delta_p":0.2582,"e_cs":720.5,"delta_cs":452.6,"ci_low":-3.3,"ci_high":1437.4,"elast_bid":-2.449,"elast_imp":-1.586}}},"diag":{"max_vif":15.03,"roc_auc":0.8472,"brier":0.1468,"hl_p":0.108,"link_p":0.2124,"poolable_p":0.9765,"ms100_power_imp":16.0,"ms100_bias_bkk":17.31,"ms100_bias_prov":49.3,"ms100_sign_ok":77.0,"true_wtp_bkk":2901.0,"true_wtp_prov":1149.0}}},"mc_power_imp":[{"model":"Pooled_N260","label":"Pooled (N=260)","power_pct":43.8,"rmse":0.221,"cov95_pct":93.4},{"model":"Split_BKK_n130","label":"Split BKK (n=130)","power_pct":4.8,"rmse":1.352,"cov95_pct":94.8},{"model":"Split_Prov_n130","label":"Split Prov (n=130)","power_pct":43.0,"rmse":0.255,"cov95_pct":92.6},{"model":"Pooled_N500","label":"Pooled (N=500)","power_pct":70.6,"rmse":0.151,"cov95_pct":95.0},{"model":"Pooled_N800","label":"Pooled (N=800)","power_pct":90.4,"rmse":0.111,"cov95_pct":95.4}],"scorecard":[{"dim":"1. Research Alignment","score":8.0},{"dim":"2. Data Compatibility","score":6.5},{"dim":"3. Computational Correctness","score":9.5},{"dim":"4. Statistical / Quantitative Validity","score":6.5},{"dim":"5. Robustness","score":5.5},{"dim":"6. Interpretability","score":9.0}],"verification":[{"check":"1_Dual_Solver_CrossCheck","metric":"max(|theta_sm - theta_scipy|)","value":"8.642e-09","threshold":"< 1e-06","status":"PASS"},{"check":"2_Gradient_And_FOC","metric":"||grad(theta_hat)||_inf","value":"2.842e-14","threshold":"< 1e-05 & fd_err < 1e-6","status":"PASS"},{"check":"3_ClosedForm_vs_Numerical_WTP","metric":"RelDiff(Closed, Trapz)","value":"2.178e-07","threshold":"< 0.001 (0.1%)","status":"PASS"},{"check":"4_Unit_Test_PAVA_Monotonicity","metric":"Monotone_NonIncreasing","value":"1.0000","threshold":"== 1.0 (True)","status":"PASS"},{"check":"5_LargeN_Consistency (N=300000)","metric":"max(RelBias_Bid, RelBias_Imp)","value":"3.321e-03","threshold":"<= 0.03","status":"PASS"}],"benchmarks_m50":[{"scenario":"S1_Ideal","model":"Ch3_Pooled_Logit","aic":240.0,"brier":0.1413,"oob_pct":0.0,"bias_bkk":-0.1,"rmse_bkk":249.0,"bias_prov":-0.2,"rmse_prov":290.0},{"scenario":"S1_Ideal","model":"Benchmark_Probit","aic":240.3,"brier":0.1419,"oob_pct":0.0,"bias_bkk":-0.7,"rmse_bkk":252.0,"bias_prov":-1.0,"rmse_prov":290.0},{"scenario":"S1_Ideal","model":"Benchmark_LPM_OLS","aic":null,"brier":0.1459,"oob_pct":12.2,"bias_bkk":-2.8,"rmse_bkk":283.0,"bias_prov":4.9,"rmse_prov":265.0},{"scenario":"S1_Ideal","model":"Benchmark_Ch2_Integrated","aic":243.3,"brier":0.1395,"oob_pct":0.0,"bias_bkk":0.0,"rmse_bkk":253.0,"bias_prov":3.6,"rmse_prov":297.0},{"scenario":"S1_Ideal","model":"Benchmark_Turnbull_LB","aic":null,"brier":null,"oob_pct":0.0,"bias_bkk":-16.4,"rmse_bkk":599.0,"bias_prov":-21.1,"rmse_prov":469.0},{"scenario":"S2_Realistic","model":"Ch3_Pooled_Logit","aic":243.9,"brier":0.1503,"oob_pct":0.0,"bias_bkk":12.9,"rmse_bkk":514.0,"bias_prov":16.4,"rmse_prov":352.0},{"scenario":"S2_Realistic","model":"Benchmark_Probit","aic":243.7,"brier":0.1505,"oob_pct":0.0,"bias_bkk":11.8,"rmse_bkk":483.0,"bias_prov":15.1,"rmse_prov":337.0},{"scenario":"S2_Realistic","model":"Benchmark_LPM_OLS","aic":null,"brier":0.1529,"oob_pct":11.2,"bias_bkk":10.7,"rmse_bkk":467.0,"bias_prov":22.9,"rmse_prov":422.0},{"scenario":"S2_Realistic","model":"Benchmark_Ch2_Integrated","aic":238.2,"brier":0.1416,"oob_pct":0.0,"bias_bkk":12.5,"rmse_bkk":525.0,"bias_prov":19.2,"rmse_prov":397.0},{"scenario":"S2_Realistic","model":"Benchmark_Turnbull_LB","aic":null,"brier":null,"oob_pct":0.0,"bias_bkk":-5.6,"rmse_bkk":306.0,"bias_prov":-7.0,"rmse_prov":227.0},{"scenario":"S3_Adverse","model":"Ch3_Pooled_Logit","aic":188.8,"brier":0.1259,"oob_pct":0.0,"bias_bkk":18.7,"rmse_bkk":565.0,"bias_prov":50.4,"rmse_prov":625.0},{"scenario":"S3_Adverse","model":"Benchmark_Probit","aic":188.0,"brier":0.1261,"oob_pct":0.0,"bias_bkk":17.5,"rmse_bkk":533.0,"bias_prov":48.7,"rmse_prov":604.0},{"scenario":"S3_Adverse","model":"Benchmark_LPM_OLS","aic":null,"brier":0.1302,"oob_pct":15.4,"bias_bkk":16.0,"rmse_bkk":506.0,"bias_prov":62.9,"rmse_prov":750.0},{"scenario":"S3_Adverse","model":"Benchmark_Ch2_Integrated","aic":181.2,"brier":0.1163,"oob_pct":0.0,"bias_bkk":12.5,"rmse_bkk":430.0,"bias_prov":45.0,"rmse_prov":589.0},{"scenario":"S3_Adverse","model":"Benchmark_Turnbull_LB","aic":null,"brier":null,"oob_pct":0.0,"bias_bkk":-1.4,"rmse_bkk":179.0,"bias_prov":11.1,"rmse_prov":239.0}]};
+
+// ============================================================================
+// STATE & HELPERS
+// ============================================================================
+const state = {
+  scenario: "Scenario_1_Ideal",
+  model: "Pooled_Logit",
+  activeTab: "tab1",
+  dirty1: false,
+  pins: [],
+  optPrice: 3250,
+  charts: {},
+};
+
+const fmtTHB = (x, dec = 0) => Number.isFinite(x) ? x.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : "N/A";
+const fmtSigned = (x, dec = 0) => Number.isFinite(x) ? (x > 0 ? "+" : "") + fmtTHB(x, dec) : "N/A";
+const clampNum = (raw, min, max, fallback) => {
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+};
+const logistic = (eta) => {
+  const c = Math.max(-40, Math.min(40, eta));
+  return 1 / (1 + Math.exp(-c));
+};
+const log1pExp = (eta) => {
+  if (eta > 35) return eta;
+  if (eta < -35) return Math.exp(eta);
+  return Math.log(1 + Math.exp(eta));
+};
+
+function getCurScen() { return DSS_DATA.scenarios[state.scenario]; }
+function getCurModel() { return getCurScen().models[state.model]; }
+
+function evalProfile(params, prof, bidTHB, impMult = 1.0, incMult = 1.0) {
+  const bK = bidTHB / 1000.0;
+  const impK = prof.ImplicitCost_k * impMult;
+  const incK = prof.Income_k * incMult;
+  const beta = Math.max(1e-6, -params.Bid_k);
+  const aBar = params.const
+    + params.ImplicitCost_k * impK
+    + params.Region * prof.Region
+    + params.Income_k * incK
+    + params.Age * prof.Age
+    + params.Education * prof.Education
+    + params.MultiPurpose * prof.MultiPurpose;
+  const eta = aBar + params.Bid_k * bK;
+  const pYes = logistic(eta);
+  const meanWtp = (log1pExp(aBar) / beta) * 1000.0;
+  const medWtp = (aBar / beta) * 1000.0;
+  const eCs = (log1pExp(eta) / beta) * 1000.0;
+  const elastB = params.Bid_k * bK * (1 - pYes);
+  const elastI = params.ImplicitCost_k * impK * (1 - pYes);
+  return { bK, impTHB: impK * 1000, pYes, meanWtp, medWtp, eCs, elastB, elastI };
+}
+
+function safeDestroyChart(key) {
+  if (state.charts[key]) {
+    state.charts[key].destroy();
+    delete state.charts[key];
+  }
+}
+
+function checkChartJs() {
+  return typeof window.Chart !== "undefined";
+}
+
+// ============================================================================
+// GLOBAL BADGES & ALERTS
+// ============================================================================
+function renderGlobalBadges() {
+  const sc = getCurScen();
+  const md = getCurModel();
+  const d = sc.diag;
+  const vifCls = d.max_vif < 5 ? "badge-ok" : (d.max_vif <= 10 ? "badge-warn" : "badge-bad");
+  const pwrCls = d.ms100_power_imp >= 80 ? "badge-ok" : (d.ms100_power_imp >= 60 ? "badge-warn" : "badge-bad");
+  document.getElementById("globalBadges").innerHTML = `
+    <span class="badge badge-info tabular">N = ${sc.clean_n}</span>
+    <span class="badge badge-ok tabular">Pseudo R² = ${md.pseudo_r2.toFixed(3)}</span>
+    <span class="badge ${vifCls} tabular">Max VIF = ${d.max_vif.toFixed(2)}</span>
+    <span class="badge badge-ok tabular">HL p = ${md.hl_p.toFixed(3)}</span>
+    <span class="badge ${pwrCls} tabular">ImpCost Power = ${d.ms100_power_imp.toFixed(0)}%</span>
+  `;
+
+  let alertHtml = "";
+  if (state.scenario === "Scenario_2_Realistic") {
+    alertHtml = `<div class="alert alert-warn"><strong>⚠ คำเตือน S2 (Realistic):</strong> มีภาวะร่วมเส้นตรงปานกลาง (Max VIF = 6.76) และอำนาจทดสอบของ ImplicitCost ต่ำ (36%) • ช่วงความเชื่อมั่น 95% ของ What-if 2 และ 3 <strong>คร่อมศูนย์</strong> (แปลผลเชิงสถิติด้วยความระมัดระวัง)</div>`;
+  } else if (state.scenario === "Scenario_3_Adverse") {
+    alertHtml = `<div class="alert alert-danger"><strong>🚨 คำเตือน S3 (Adverse Stress Test):</strong> พบภาวะร่วมเส้นตรงรุนแรง (Max VIF = 15.03) และ Zero-WTP Spike 19.2% — ในการทดลองซ้ำค่า WTP ต่างจังหวัดสูงเกินจริงถึง <strong>+49.3%</strong> โดยที่ HL/Link Test ไม่เตือน • แนะนำดูคู่กับ Turnbull LB และ Certainty ≥ 7</div>`;
+  }
+  document.getElementById("scenarioAlertArea").innerHTML = alertHtml;
+}
+
+// ============================================================================
+// TAB 1: WHAT-IF & WELFARE SIMULATOR
+// ============================================================================
+function readTab1Inputs() {
+  const baseTicket = clampNum(document.getElementById("inBaseTicket").value, 1500, 6500, 3500);
+  const priceShock = clampNum(document.getElementById("inPriceShock").value, -30, 50, 0);
+  const impShock = clampNum(document.getElementById("inImpShock").value, 0, 50, 0);
+  const regCut = clampNum(document.getElementById("inRegCut").value, 0, 70, 0);
+  const incAdj = clampNum(document.getElementById("inIncAdj").value, -30, 50, 0);
+  const finalTicket = Math.round(baseTicket * (1 + priceShock / 100));
+  return { baseTicket, priceShock, impShock, regCut, incAdj, finalTicket };
+}
+
+function updateTab1Labels() {
+  const v = readTab1Inputs();
+  document.getElementById("lblBaseTicket").textContent = `${fmtTHB(v.baseTicket)} บาท`;
+  document.getElementById("lblPriceShock").textContent = `${v.priceShock > 0 ? "+" : ""}${v.priceShock}%`;
+  document.getElementById("lblFinalTicket").textContent = `ราคาหลังช็อก: ${fmtTHB(v.finalTicket)} บาท/ใบ`;
+  document.getElementById("lblImpShock").textContent = `${v.impShock > 0 ? "+" : ""}${v.impShock}%`;
+  document.getElementById("lblRegCut").textContent = `${v.regCut > 0 ? "−" : ""}${v.regCut}%`;
+  document.getElementById("lblIncAdj").textContent = `${v.incAdj > 0 ? "+" : ""}${v.incAdj}%`;
+}
+
+function runTab1() {
+  updateTab1Labels();
+  const v = readTab1Inputs();
+  const sc = getCurScen();
+  const md = getCurModel();
+  const params = md.params;
+  const wtpBench = sc.wtp[state.model];
+
+  const baseBkk = evalProfile(params, sc.bkk_profile, v.baseTicket, 1.0, 1.0);
+  const basePrv = evalProfile(params, sc.prov_profile, v.baseTicket, 1.0, 1.0);
+
+  const impMultBkk = 1 + v.impShock / 100;
+  const impMultPrv = (1 + v.impShock / 100) * (1 - v.regCut / 100);
+  const incMult = 1 + v.incAdj / 100;
+
+  const simBkk = evalProfile(params, sc.bkk_profile, v.finalTicket, impMultBkk, incMult);
+  const simPrv = evalProfile(params, sc.prov_profile, v.finalTicket, impMultPrv, incMult);
+
+  const dpBkk = (simBkk.pYes - baseBkk.pYes) * 100;
+  const dpPrv = (simPrv.pYes - basePrv.pYes) * 100;
+  const dcsBkk = simBkk.eCs - baseBkk.eCs;
+  const dcsPrv = simPrv.eCs - basePrv.eCs;
+
+  // Extrapolation warning
+  let extAlert = "";
+  if (v.finalTicket < 1500 || v.finalTicket > 6500) {
+    extAlert = `<div class="alert alert-warn"><strong>⚠ Out-of-Sample Extrapolation:</strong> ราคาบัตรหลังช็อก (${fmtTHB(v.finalTicket)} บาท) อยู่นอกช่วงข้อมูลที่ใช้ประมาณค่า (1,500–6,500 บาท) ควรแปลผลด้วยความระมัดระวัง</div>`;
+  }
+  document.getElementById("extrapAlertArea").innerHTML = extAlert;
+
+  // KPI Cards
+  document.getElementById("kpiProbMain").innerHTML = `${(simBkk.pYes * 100).toFixed(1)}% / ${(simPrv.pYes * 100).toFixed(1)}%`;
+  document.getElementById("kpiProbSub").innerHTML = `กทม. <span class="${dpBkk >= 0 ? "pos" : "neg"}">${fmtSigned(dpBkk, 1)} pp</span> • ตจว. <span class="${dpPrv >= 0 ? "pos" : "neg"}">${fmtSigned(dpPrv, 1)} pp</span>`;
+
+  document.getElementById("kpiWtpMain").innerHTML = `${fmtTHB(simBkk.meanWtp)} / ${fmtTHB(simPrv.meanWtp)}`;
+  document.getElementById("kpiWtpSub").innerHTML = `Turnbull LB: ${fmtTHB(wtpBench["BKK/Metro"].turnbull_lb)} / ${fmtTHB(wtpBench["Provincial"].turnbull_lb)} บาท`;
+
+  document.getElementById("kpiCsMain").innerHTML = `<span class="${dcsBkk >= 0 ? "pos" : "neg"}">${fmtSigned(dcsBkk)}</span> / <span class="${dcsPrv >= 0 ? "pos" : "neg"}">${fmtSigned(dcsPrv)}</span>`;
+  let ciNote = "บาท/คน (กทม. / ตจว.)";
+  if (state.model === "Pooled_Logit" && v.baseTicket === 3500 && v.incAdj === 0) {
+    if (v.priceShock === 20 && v.impShock === 0 && v.regCut === 0) {
+      const cb = sc.whatif["BKK/Metro"]["S1_PriceShock_+20pct"];
+      const cp = sc.whatif["Provincial"]["S1_PriceShock_+20pct"];
+      ciNote = `KR 95% CI: [${fmtSigned(cb.ci_low)}, ${fmtSigned(cb.ci_high)}] / [${fmtSigned(cp.ci_low)}, ${fmtSigned(cp.ci_high)}]`;
+    } else if (v.priceShock === 0 && v.impShock === 25 && v.regCut === 0) {
+      const cb = sc.whatif["BKK/Metro"]["S2_ImplicitCostShock_+25pct"];
+      const cp = sc.whatif["Provincial"]["S2_ImplicitCostShock_+25pct"];
+      ciNote = `KR 95% CI ตจว.: [${fmtSigned(cp.ci_low)}, ${fmtSigned(cp.ci_high)}]${cp.ci_high >= 0 ? " (คร่อม 0)" : ""}`;
+    } else if (v.priceShock === 0 && v.impShock === 0 && [50, 60, 70].includes(v.regCut)) {
+      const cp = sc.whatif["Provincial"][`S3_RegionalTour_-${v.regCut}pct`];
+      ciNote = `KR 95% CI ตจว.: [${fmtSigned(cp.ci_low)}, ${fmtSigned(cp.ci_high)}]${cp.ci_low <= 0 ? " (คร่อม 0)" : ""}`;
+    }
+  }
+  document.getElementById("kpiCsSub").textContent = ciNote;
+
+  document.getElementById("kpiElastMain").innerHTML = `${simPrv.elastB.toFixed(2)} / ${simPrv.elastI.toFixed(2)}`;
+  document.getElementById("kpiElastSub").textContent = `ตจว. (กทม.: ${simBkk.elastB.toFixed(2)} / ${simBkk.elastI.toFixed(2)})`;
+
+  // Comparison Table
+  document.getElementById("tblCompareBody").innerHTML = `
+    <tr>
+      <td><strong>กทม. และปริมณฑล</strong></td>
+      <td class="num">${fmtTHB(v.finalTicket)}</td>
+      <td class="num">${fmtTHB(simBkk.impTHB)}</td>
+      <td class="num">${(baseBkk.pYes * 100).toFixed(1)}%</td>
+      <td class="num"><strong class="${dpBkk >= 0 ? "pos" : "neg"}">${(simBkk.pYes * 100).toFixed(1)}% (${fmtSigned(dpBkk, 1)} pp)</strong></td>
+      <td class="num">${fmtTHB(simBkk.meanWtp)}</td>
+      <td class="num"><strong class="${dcsBkk >= 0 ? "pos" : "neg"}">${fmtSigned(dcsBkk)}</strong></td>
+    </tr>
+    <tr>
+      <td><strong>ภูมิภาคต่างจังหวัด</strong></td>
+      <td class="num">${fmtTHB(v.finalTicket)}</td>
+      <td class="num">${fmtTHB(simPrv.impTHB)}</td>
+      <td class="num">${(basePrv.pYes * 100).toFixed(1)}%</td>
+      <td class="num"><strong class="${dpPrv >= 0 ? "pos" : "neg"}">${(simPrv.pYes * 100).toFixed(1)}% (${fmtSigned(dpPrv, 1)} pp)</strong></td>
+      <td class="num">${fmtTHB(simPrv.meanWtp)}</td>
+      <td class="num"><strong class="${dcsPrv >= 0 ? "pos" : "neg"}">${fmtSigned(dcsPrv)}</strong></td>
+    </tr>
+  `;
+
+  // Dynamic Plain-Language Narrative
+  const impSig = md.pvalues.ImplicitCost_k < 0.05;
+  const sigMsg = impSig
+    ? `ในชุดข้อมูล ${sc.label_th} ตัวแปรค่าใช้จ่ายแฝงมีนัยสำคัญทางสถิติ (p = ${md.pvalues.ImplicitCost_k.toFixed(4)})`
+    : `<strong>ข้อสังเกต Statistical vs. Economic Significance:</strong> ค่าใช้จ่ายแฝงไม่มีนัยสำคัญทางสถิติที่ 5% (p = ${md.pvalues.ImplicitCost_k.toFixed(4)}) เพราะ Power ต่ำ แต่หากขนาดผลระดับร้อยบาท/คนคูณกับผู้ชมจำนวนมากยังคงมีมูลค่าทางเศรษฐกิจสูง`;
+  document.getElementById("narrativeBox").innerHTML = `
+    <h4>สรุปความหมายทางเศรษฐศาสตร์จากผลจำลองรอบนี้</h4>
+    <ul>
+      <li>ณ ราคาบัตร <strong>${fmtTHB(v.finalTicket)} บาท</strong> โอกาสซื้อของคน กทม. อยู่ที่ <strong>${(simBkk.pYes*100).toFixed(1)}%</strong> (${fmtSigned(dpBkk,1)} pp เทียบฐาน) และคนต่างจังหวัดอยู่ที่ <strong>${(simPrv.pYes*100).toFixed(1)}%</strong> (${fmtSigned(dpPrv,1)} pp เทียบฐาน)</li>
+      <li>ผลด้านสวัสดิการผู้บริโภค: กทม. เปลี่ยนแปลง <strong>${fmtSigned(dcsBkk)} บาท/คน</strong> ขณะที่ต่างจังหวัดเปลี่ยนแปลง <strong>${fmtSigned(dcsPrv)} บาท/คน</strong> (${Math.abs(simPrv.elastB) > Math.abs(simBkk.elastB) ? "กลุ่มต่างจังหวัดอ่อนไหวต่อราคาบัตรมากกว่าเพราะเผชิญราคาเต็มที่สูงกว่า" : "เปรียบเทียบความยืดหยุ่นระหว่างกลุ่ม"})</li>
+      <li>${sigMsg}</li>
+      <li><strong>Correlation vs. Causality:</strong> เฉพาะการปรับราคาบัตร (Bid) เท่านั้นที่มีฐานการตีความเชิงเหตุผลจากการสุ่มราคาเสนอ ส่วนค่าใช้จ่ายแฝงและรายได้เป็นความสัมพันธ์เชิงสังเกตการณ์ภายใต้สมมติฐาน Partial Equilibrium</li>
+    </ul>
+  `;
+
+  // Store latest for pinning / export
+  state.lastSim = {
+    label: `${sc.label_th.split(" ")[0]} | B:${fmtTHB(v.finalTicket)} | Imp:${fmtSigned(v.impShock)}% | Cut:${v.regCut}% | Inc:${fmtSigned(v.incAdj)}%`,
+    scenario: state.scenario,
+    model: state.model,
+    ...v,
+    baseBkk, basePrv, simBkk, simPrv, dpBkk, dpPrv, dcsBkk, dcsPrv,
+  };
+
+  // Clear dirty indicator
+  state.dirty1 = false;
+  document.getElementById("btnRun1").classList.remove("dirty");
+  document.getElementById("btnMobileRun").classList.remove("dirty");
+  document.getElementById("runStatusTxt").textContent = "อัปเดตล่าสุดแล้ว";
+
+  // Charts
+  if (checkChartJs()) {
+    renderDemandChart(params, sc, v, impMultBkk, impMultPrv, incMult);
+    renderWelfareChart(params, sc, v.baseTicket, dcsBkk, dcsPrv);
+  }
+}
+
+function renderDemandChart(params, sc, v, impMultBkk, impMultPrv, incMult) {
+  const prices = [];
+  const curveBkk = [];
+  const curvePrv = [];
+  for (let b = 500; b <= 8000; b += 250) {
+    prices.push(b);
+    curveBkk.push({ x: b, y: +(evalProfile(params, sc.bkk_profile, b, impMultBkk, incMult).pYes * 100).toFixed(2) });
+    curvePrv.push({ x: b, y: +(evalProfile(params, sc.prov_profile, b, impMultPrv, incMult).pYes * 100).toFixed(2) });
+  }
+  const empBkk = sc.emp_yes["BKK/Metro"].map(pt => ({ x: pt.x, y: +(pt.y * 100).toFixed(2) }));
+  const empPrv = sc.emp_yes["Provincial"].map(pt => ({ x: pt.x, y: +(pt.y * 100).toFixed(2) }));
+
+  safeDestroyChart("demand");
+  state.charts.demand = new Chart(document.getElementById("chartDemand"), {
+    type: "scatter",
+    data: {
+      datasets: [
+        { label: "กทม. (แบบจำลอง)", data: curveBkk, showLine: true, borderColor: "#1B365D", backgroundColor: "#1B365D", pointRadius: 0, borderWidth: 2.5, tension: 0.25 },
+        { label: "ต่างจังหวัด (แบบจำลอง)", data: curvePrv, showLine: true, borderColor: "#C0392B", borderDash: [6, 4], backgroundColor: "#C0392B", pointRadius: 0, borderWidth: 2.5, tension: 0.25 },
+        { label: "ข้อมูลสังเคราะห์ กทม.", data: empBkk, backgroundColor: "rgba(27,54,93,0.65)", pointRadius: 4.5 },
+        { label: "ข้อมูลสังเคราะห์ ตจว.", data: empPrv, backgroundColor: "rgba(192,57,43,0.65)", pointRadius: 4.5 },
+        { label: `ราคาฐาน (${fmtTHB(v.baseTicket)})`, data: [{ x: v.baseTicket, y: 0 }, { x: v.baseTicket, y: 100 }], showLine: true, borderColor: "#64748B", borderDash: [3, 3], pointRadius: 0, borderWidth: 1.5 },
+        { label: `ราคาจำลอง (${fmtTHB(v.finalTicket)})`, data: [{ x: v.finalTicket, y: 0 }, { x: v.finalTicket, y: 100 }], showLine: true, borderColor: "#D97706", pointRadius: 0, borderWidth: 2 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { type: "linear", min: 500, max: 8000, title: { display: true, text: "ราคาบัตรคอนเสิร์ต (บาท)" } },
+        y: { min: 0, max: 100, title: { display: true, text: "โอกาสซื้อ P(Yes) (%)" } },
+      },
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
+    },
+  });
+}
+
+function renderWelfareChart(params, sc, baseTicket, curBkk, curPrv) {
+  const bB = evalProfile(params, sc.bkk_profile, baseTicket, 1, 1).eCs;
+  const bP = evalProfile(params, sc.prov_profile, baseTicket, 1, 1).eCs;
+  const s1B = evalProfile(params, sc.bkk_profile, baseTicket * 1.2, 1, 1).eCs - bB;
+  const s1P = evalProfile(params, sc.prov_profile, baseTicket * 1.2, 1, 1).eCs - bP;
+  const s2B = evalProfile(params, sc.bkk_profile, baseTicket, 1.25, 1).eCs - bB;
+  const s2P = evalProfile(params, sc.prov_profile, baseTicket, 1.25, 1).eCs - bP;
+  const s3B = 0;
+  const s3P = evalProfile(params, sc.prov_profile, baseTicket, 0.40, 1).eCs - bP;
+
+  safeDestroyChart("welfare");
+  state.charts.welfare = new Chart(document.getElementById("chartWelfare"), {
+    type: "bar",
+    data: {
+      labels: ["จำลองปัจจุบัน", "S1: บัตร +20%", "S2: แฝง +25%", "S3: ทัวร์ −60%"],
+      datasets: [
+        { label: "กทม./ปริมณฑล", data: [curBkk, s1B, s2B, s3B].map(x => Math.round(x)), backgroundColor: "#1B365D", borderRadius: 4 },
+        { label: "ต่างจังหวัด", data: [curPrv, s1P, s2P, s3P].map(x => Math.round(x)), backgroundColor: "#D97706", borderRadius: 4 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { y: { title: { display: true, text: "ΔE(CS) บาท/คน" } } },
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10.5 } } } },
+    },
+  });
+}
+
+function renderPins() {
+  const wrap = document.getElementById("pinnedWrap");
+  if (!state.pins.length) {
+    wrap.innerHTML = `<p style="font-size:0.82rem; color:var(--muted);">ยังไม่มีรายการที่ปักหมุด — ปรับตัวแปรแล้วกดปุ่ม <strong>“＋ ปักหมุดเปรียบเทียบ”</strong> เพื่อวางเทียบข้างกัน</p>`;
+    return;
+  }
+  const rows = state.pins.map((p, i) => `
+    <tr>
+      <td><strong>#${i + 1}</strong> ${p.label}</td>
+      <td class="num">${(p.simBkk.pYes * 100).toFixed(1)}%</td>
+      <td class="num">${(p.simPrv.pYes * 100).toFixed(1)}%</td>
+      <td class="num ${p.dcsBkk >= 0 ? "pos" : "neg"}">${fmtSigned(p.dcsBkk)}</td>
+      <td class="num ${p.dcsPrv >= 0 ? "pos" : "neg"}">${fmtSigned(p.dcsPrv)}</td>
+      <td class="ctr"><button class="btn btn-secondary btn-sm" onclick="removePin(${i})" type="button">ลบ</button></td>
+    </tr>
+  `).join("");
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr><th>สถานการณ์ที่ปักหมุด</th><th class="num">P กทม.</th><th class="num">P ตจว.</th><th class="num">ΔCS กทม.</th><th class="num">ΔCS ตจว.</th><th class="ctr">จัดการ</th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+window.removePin = (i) => { state.pins.splice(i, 1); renderPins(); };
+
+function exportCSV() {
+  const s = state.lastSim;
+  if (!s) return;
+  const rows = [
+    ["DISCLAIMER", "SYNTHETIC DATA PROTOTYPE (MVSD V1.0) - NOT REAL-WORLD EMPIRICAL EVIDENCE"],
+    ["Developer", "นางสาวสุจิรา วงค์กิติ (671610421)"],
+    ["Scenario_Dataset", s.scenario],
+    ["Model_Mode", s.model],
+    ["Base_Ticket_THB", s.baseTicket],
+    ["Price_Shock_Pct", s.priceShock],
+    ["Final_Ticket_THB", s.finalTicket],
+    ["Implicit_Cost_Shock_Pct", s.impShock],
+    ["Regional_Tour_Cut_Pct", s.regCut],
+    ["Income_Adj_Pct", s.incAdj],
+    [],
+    ["Group", "Baseline_P_Yes", "Simulated_P_Yes", "Delta_P_pp", "Mean_WTP_THB", "Delta_E_CS_THB", "Elast_Ticket", "Elast_ImpCost"],
+    ["BKK/Metro", (s.baseBkk.pYes*100).toFixed(2), (s.simBkk.pYes*100).toFixed(2), s.dpBkk.toFixed(2), s.simBkk.meanWtp.toFixed(1), s.dcsBkk.toFixed(1), s.simBkk.elastB.toFixed(3), s.simBkk.elastI.toFixed(3)],
+    ["Provincial", (s.basePrv.pYes*100).toFixed(2), (s.simPrv.pYes*100).toFixed(2), s.dpPrv.toFixed(2), s.simPrv.meanWtp.toFixed(1), s.dcsPrv.toFixed(1), s.simPrv.elastB.toFixed(3), s.simPrv.elastI.toFixed(3)],
+  ];
+  const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `TPOP_DSS_Simulation_${s.scenario}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// TAB 2: PROMOTER & POLICY BREAK-EVEN (ROCKONOMICS)
+// ============================================================================
+function runTab2() {
+  const sc = getCurScen();
+  const params = getCurModel().params;
+  const price = clampNum(document.getElementById("inTourPrice").value, 1500, 6500, 3500);
+  const cut = clampNum(document.getElementById("inTourCut").value, 30, 75, 60);
+  const nTarget = clampNum(document.getElementById("inNTarget").value, 100, 200000, 10000);
+  const fReg = clampNum(document.getElementById("inFReg").value, 0, 1e8, 4000000);
+  const mc = clampNum(document.getElementById("inMC").value, 0, 5000, 500);
+  const sGov = clampNum(document.getElementById("inSGov").value, 0, 5e7, 1500000);
+
+  // Reflect sanitized values back if invalid
+  document.getElementById("inNTarget").value = Math.round(nTarget);
+  document.getElementById("inFReg").value = Math.round(fReg);
+  document.getElementById("inMC").value = Math.round(mc);
+  document.getElementById("inSGov").value = Math.round(sGov);
+  document.getElementById("lblTourPrice").textContent = `${fmtTHB(price)} บาท`;
+  document.getElementById("lblTourCut").textContent = `−${cut}%`;
+
+  const basePrv = evalProfile(params, sc.prov_profile, price, 1.0, 1.0);
+  const tourPrv = evalProfile(params, sc.prov_profile, price, 1 - cut / 100, 1.0);
+  const qReg = nTarget * tourPrv.pYes;
+  const profNoSub = (price - mc) * qReg - fReg;
+  const profWithSub = (price - mc) * qReg - (fReg - sGov);
+  const dcsPerPerson = tourPrv.eCs - basePrv.eCs;
+  const aggWG = nTarget * dcsPerPerson;
+
+  // 1D grid search P* [1500, 6500] step 50
+  const labels = [], seriesNoSub = [], seriesWithSub = [];
+  let bestP = 1500, bestProf = -Infinity;
+  for (let pt = 1500; pt <= 6500; pt += 50) {
+    const qp = nTarget * evalProfile(params, sc.prov_profile, pt, 1 - cut / 100, 1.0).pYes;
+    const p0 = (pt - mc) * qp - fReg;
+    const p1 = p0 + sGov;
+    if (pt % 250 === 0) {
+      labels.push(pt);
+      seriesNoSub.push(+(p0 / 1e6).toFixed(2));
+      seriesWithSub.push(+(p1 / 1e6).toFixed(2));
+    }
+    if (p1 > bestProf) { bestProf = p1; bestP = pt; }
+  }
+  state.optPrice = bestP;
+
+  document.getElementById("kpiQReg").textContent = `${fmtTHB(qReg)} คน`;
+  document.getElementById("kpiQRegSub").textContent = `โอกาสซื้อ ${(tourPrv.pYes * 100).toFixed(1)}% (เดิม ${(basePrv.pYes * 100).toFixed(1)}%)`;
+
+  document.getElementById("kpiProfit").innerHTML = `<span class="${profNoSub >= 0 ? "pos" : "neg"}">${(profNoSub / 1e6).toFixed(2)}M</span>`;
+  document.getElementById("kpiProfitSub").innerHTML = `ถ้ารัฐช่วย: <strong class="${profWithSub >= 0 ? "pos" : "neg"}">${(profWithSub / 1e6).toFixed(2)}M บาท</strong>`;
+
+  document.getElementById("kpiOptP").textContent = `${fmtTHB(bestP)} บาท`;
+  document.getElementById("kpiOptPSub").textContent = `กำไรสูงสุด (รวมอุดหนุน) ${(bestProf / 1e6).toFixed(2)}M`;
+
+  const bcrTxt = sGov > 0 ? `${(aggWG / sGov).toFixed(2)}x` : "N/A";
+  document.getElementById("kpiBcr").textContent = bcrTxt;
+  document.getElementById("kpiBcrSub").textContent = sGov > 0
+    ? `Welfare รวม ${(aggWG / 1e6).toFixed(2)}M (${fmtSigned(dcsPerPerson)}/คน)`
+    : `ไม่มีงบอุดหนุน (WG รวม ${(aggWG / 1e6).toFixed(2)}M)`;
+
+  let bannerHtml = "";
+  if (profNoSub >= 0) {
+    bannerHtml = `<div class="alert alert-success"><strong>✅ คุ้มทุนเชิงพาณิชย์ (Commercial Viable):</strong> ผู้จัดงานทำกำไรได้เอง ${(profNoSub / 1e6).toFixed(2)} ล้านบาท โดยไม่จำเป็นต้องพึ่งงบอุดหนุนภาครัฐ (ภายใต้ตัวเลขต้นทุนที่ผู้ใช้กำหนด)</div>`;
+  } else if (profWithSub >= 0 && (sGov === 0 || aggWG >= sGov)) {
+    bannerHtml = `<div class="alert alert-info"><strong>🏛️ คุ้มค่าทางสังคม (Public Co-Investment Case):</strong> ไม่คุ้มทุนเอกชนลำพัง (${(profNoSub / 1e6).toFixed(2)}M) แต่เมื่อร่วมลงทุนภาครัฐ ${fmtTHB(sGov)} บาท จะช่วยให้เกิดการจัดงานและสร้าง Welfare Gain รวม ${(aggWG / 1e6).toFixed(2)} ล้านบาท (BCR = ${bcrTxt})</div>`;
+  } else {
+    bannerHtml = `<div class="alert alert-warn"><strong>⚠ ยังไม่คุ้มทุนภายใต้เงื่อนไขปัจจุบัน:</strong> ลองกดปุ่ม “★ ใช้ราคาทำกำไรสูงสุด (P* = ${fmtTHB(bestP)} บาท)” หรือปรับขนาดตลาด/ลดต้นทุนคงที่ F_reg</div>`;
+  }
+  document.getElementById("tourDecisionBanner").innerHTML = bannerHtml;
+
+  if (checkChartJs()) {
+    safeDestroyChart("profit");
+    state.charts.profit = new Chart(document.getElementById("chartProfit"), {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          { label: "กำไรไม่รับอุดหนุน (ล้านบาท)", data: seriesNoSub, borderColor: "#1B365D", backgroundColor: "rgba(27,54,93,0.08)", fill: true, tension: 0.25, borderWidth: 2.3 },
+          { label: "กำไรรวมอุดหนุนภาครัฐ (ล้านบาท)", data: seriesWithSub, borderColor: "#15803D", borderDash: [6, 4], tension: 0.25, borderWidth: 2.3 },
+          { label: "จุดคุ้มทุน (0 ล้านบาท)", data: labels.map(() => 0), borderColor: "#DC2626", pointRadius: 0, borderWidth: 1.4 },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { title: { display: true, text: "ราคาบัตรคอนเสิร์ต (บาท)" } },
+          y: { title: { display: true, text: "กำไรส่วนเพิ่ม ΔΠ_reg (ล้านบาท)" } },
+        },
+        plugins: { legend: { position: "bottom" } },
+      },
+    });
+  }
+}
+
+// ============================================================================
+// TAB 3: PERSONAL BECKER FULL-PRICE CALCULATOR
+// ============================================================================
+function runTab3() {
+  const params = getCurModel().params;
+  const region = parseInt(document.getElementById("inPerRegion").value, 10) === 0 ? 0 : 1;
+  const ticket = clampNum(document.getElementById("inPerTicket").value, 0, 30000, 3500);
+  const income = clampNum(document.getElementById("inPerIncome").value, 1000, 300000, 15000);
+  const age = clampNum(document.getElementById("inPerAge").value, 18, 65, 21);
+  const edu = clampNum(document.getElementById("inPerEdu").value, 1, 4, 2);
+  const mp = parseInt(document.getElementById("inPerMP").value, 10) === 1 ? 1 : 0;
+  const travel = clampNum(document.getElementById("inPerTravel").value, 0, 30000, 2500);
+  const accom = clampNum(document.getElementById("inPerAccom").value, 0, 30000, 1600);
+  const hours = clampNum(document.getElementById("inPerHours").value, 0.5, 48, 10);
+  const rho = clampNum(document.getElementById("inPerRho").value, 0, 1, 0.5);
+
+  // Sync sanitized values
+  document.getElementById("inPerTicket").value = Math.round(ticket);
+  document.getElementById("inPerIncome").value = Math.round(income);
+  document.getElementById("inPerAge").value = Math.round(age);
+  document.getElementById("inPerTravel").value = Math.round(travel);
+  document.getElementById("inPerAccom").value = Math.round(accom);
+  document.getElementById("inPerHours").value = hours;
+  document.getElementById("inPerRho").value = rho;
+
+  const wShadow = rho * (income / 160.0);
+  const timeCost = wShadow * hours;
+  const impCost = travel + accom + timeCost;
+  const fullPrice = ticket + impCost;
+  const ratio = ticket > 0 ? fullPrice / ticket : 0;
+  const share = (fullPrice / income) * 100;
+
+  const prof = { ImplicitCost_k: impCost / 1000, Income_k: income / 1000, Age: age, Education: edu, MultiPurpose: mp, Region: region };
+  const rNow = evalProfile(params, prof, ticket, 1.0, 1.0);
+  const rTour = evalProfile(params, prof, ticket, 0.40, 1.0);
+  const saved = impCost * 0.60;
+  const dcs = rTour.eCs - rNow.eCs;
+
+  document.getElementById("kpiPerFull").textContent = `${fmtTHB(fullPrice)} บาท`;
+  document.getElementById("kpiPerRatio").textContent = ticket > 0 ? `สูงกว่าราคาหน้าบัตร ${ratio.toFixed(2)} เท่า` : "บัตรราคา 0 บาท (มีเฉพาะต้นทุนแฝง)";
+  document.getElementById("kpiPerShare").textContent = `${share.toFixed(1)}%`;
+  document.getElementById("kpiPerTime").textContent = `ค่าเวลา ${fmtTHB(timeCost)} บาท (${wShadow.toFixed(1)} บ./ชม.)`;
+  document.getElementById("kpiPerProb").textContent = `${(rNow.pYes * 100).toFixed(1)}%`;
+  document.getElementById("kpiPerWtp").textContent = `WTP อ้างอิง ${fmtTHB(rNow.meanWtp)} บาท`;
+  document.getElementById("kpiPerSave").textContent = `${fmtTHB(saved)} บาท`;
+  document.getElementById("kpiPerSaveSub").textContent = `P ขึ้นเป็น ${(rTour.pYes * 100).toFixed(1)}% • ΔCS ${fmtSigned(dcs)} บาท`;
+
+  document.getElementById("perBudgetAlert").innerHTML = share > 30
+    ? `<div class="alert alert-warn"><strong>⚠ ภาระงบประมาณสูง:</strong> ราคาเต็มคิดเป็น <strong>${share.toFixed(1)}%</strong> ของรายได้ต่อเดือน (เกิน 30%) แนะนำพิจารณาแชร์ค่าที่พัก/เดินทาง หรือรอทัวร์ภูมิภาคใกล้บ้าน</div>`
+    : `<div class="alert alert-success"><strong>✅ อยู่ในกรอบงบประมาณปานกลาง:</strong> ราคาเต็มคิดเป็น ${share.toFixed(1)}% ของรายได้ต่อเดือน</div>`;
+
+  if (checkChartJs()) {
+    safeDestroyChart("becker");
+    state.charts.becker = new Chart(document.getElementById("chartBecker"), {
+      type: "bar",
+      data: {
+        labels: ["เดินทางไปชมตามข้อมูลปัจจุบัน", "หากมีทัวร์ใกล้บ้าน (ลดต้นทุนแฝง 60%)"],
+        datasets: [
+          { label: "ราคาหน้าบัตร", data: [ticket, ticket].map(Math.round), backgroundColor: "#1B365D" },
+          { label: "ค่าเดินทาง", data: [travel, travel * 0.4].map(Math.round), backgroundColor: "#2B6CB0" },
+          { label: "ค่าที่พัก", data: [accom, accom * 0.4].map(Math.round), backgroundColor: "#D97706" },
+          { label: "ค่าเสียโอกาสเวลา", data: [timeCost, timeCost * 0.4].map(Math.round), backgroundColor: "#94A3B8" },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: "บาท / ทริป" } } },
+        plugins: { legend: { position: "bottom" } },
+      },
+    });
+  }
+}
+
+// ============================================================================
+// TAB 4: MODEL TRANSPARENCY & MVSD AUDIT
+// ============================================================================
+function renderTab4() {
+  const md = getCurModel();
+  const varLabels = {
+    const: "ค่าคงที่ (Intercept)",
+    Bid_k: "ราคาบัตรเสนอ (พันบาท)",
+    ImplicitCost_k: "ค่าใช้จ่ายแฝง (พันบาท)",
+    Region: "ภูมิลำเนา (ตจว. = 1)",
+    Income_k: "รายได้/เดือน (พันบาท)",
+    Age: "อายุ (ปี)",
+    Education: "การศึกษา (ระดับ 1–4)",
+    MultiPurpose: "พ่วงท่องเที่ยว (1 = ใช่)",
+  };
+  document.getElementById("tblCoefBody").innerHTML = Object.keys(md.params).map(k => {
+    const pv = md.pvalues[k];
+    const stars = pv < 0.001 ? "***" : (pv < 0.01 ? "**" : (pv < 0.05 ? "*" : "n.s."));
+    return `
+      <tr>
+        <td><strong>${k}</strong></td>
+        <td class="num">${md.params[k] >= 0 ? "+" : ""}${md.params[k].toFixed(4)}</td>
+        <td class="num">${md.se[k].toFixed(4)}</td>
+        <td class="num">${pv < 0.0001 ? "< 0.0001" : pv.toFixed(4)}</td>
+        <td class="ctr"><strong>${stars}</strong></td>
+        <td>${varLabels[k] || ""}</td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("tblVerifBody").innerHTML = DSS_DATA.verification.map(r => `
+    <tr>
+      <td>${r.check}</td>
+      <td>${r.metric}</td>
+      <td class="num">${r.value}</td>
+      <td class="ctr">${r.threshold}</td>
+      <td class="ctr"><span class="badge badge-ok">${r.status}</span></td>
+    </tr>
+  `).join("");
+
+  document.getElementById("tblBenchBody").innerHTML = DSS_DATA.benchmarks_m50.map(r => `
+    <tr>
+      <td>${r.scenario}</td>
+      <td><strong>${r.model}</strong></td>
+      <td class="num">${r.aic === null ? "—" : r.aic.toFixed(1)}</td>
+      <td class="num">${r.brier === null ? "—" : r.brier.toFixed(4)}</td>
+      <td class="num">${r.oob_pct.toFixed(1)}%</td>
+      <td class="num">${r.bias_bkk > 0 ? "+" : ""}${r.bias_bkk.toFixed(1)}% / ${fmtTHB(r.rmse_bkk)}</td>
+      <td class="num">${r.bias_prov > 0 ? "+" : ""}${r.bias_prov.toFixed(1)}% / ${fmtTHB(r.rmse_prov)}</td>
+    </tr>
+  `).join("");
+
+  if (checkChartJs()) {
+    safeDestroyChart("radar");
+    state.charts.radar = new Chart(document.getElementById("chartRadar"), {
+      type: "radar",
+      data: {
+        labels: DSS_DATA.scorecard.map(x => x.dim.replace(/^\d+\.\s*/, "")),
+        datasets: [{
+          label: "คะแนน MVSD (เฉลี่ย 7.50 / 10)",
+          data: DSS_DATA.scorecard.map(x => x.score),
+          backgroundColor: "rgba(44, 122, 123, 0.25)",
+          borderColor: "#1D4E4E",
+          pointBackgroundColor: "#1D4E4E",
+          borderWidth: 2.2,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { r: { min: 0, max: 10, ticks: { stepSize: 2 } } },
+        plugins: { legend: { position: "bottom" } },
+      },
+    });
+
+    safeDestroyChart("power");
+    state.charts.power = new Chart(document.getElementById("chartPower"), {
+      type: "bar",
+      data: {
+        labels: DSS_DATA.mc_power_imp.map(x => x.label),
+        datasets: [
+          {
+            label: "Power ของ ImplicitCost (%)",
+            data: DSS_DATA.mc_power_imp.map(x => x.power_pct),
+            backgroundColor: ["#2B6CB0", "#C53030", "#D97706", "#319795", "#2F855A"],
+            borderRadius: 5,
+          },
+          {
+            label: "เป้าหมาย 80%",
+            data: DSS_DATA.mc_power_imp.map(() => 80),
+            type: "line",
+            borderColor: "#1A202C",
+            borderDash: [5, 5],
+            pointRadius: 0,
+            borderWidth: 1.6,
+          },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { y: { min: 0, max: 100, title: { display: true, text: "Power (%)" } } },
+        plugins: { legend: { position: "bottom" } },
+      },
+    });
+  }
+}
+
+// ============================================================================
+// RESET, PRESETS, TABS & EVENT WIRING
+// ============================================================================
+function setPreset(name) {
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
+  const map = {
+    base: { b: 3500, ps: 0, im: 0, rc: 0, inc: 0 },
+    s1:   { b: 3500, ps: 20, im: 0, rc: 0, inc: 0 },
+    s2:   { b: 3500, ps: 0, im: 25, rc: 0, inc: 0 },
+    s3:   { b: 3500, ps: 0, im: 0, rc: 60, inc: 0 },
+  };
+  const cfg = map[name] || map.base;
+  document.getElementById("inBaseTicket").value = cfg.b;
+  document.getElementById("inPriceShock").value = cfg.ps;
+  document.getElementById("inImpShock").value = cfg.im;
+  document.getElementById("inRegCut").value = cfg.rc;
+  document.getElementById("inIncAdj").value = cfg.inc;
+  runTab1();
+}
+
+function resetTab1All() {
+  state.scenario = "Scenario_1_Ideal";
+  state.model = "Pooled_Logit";
+  document.getElementById("globalScenario").value = state.scenario;
+  document.getElementById("globalModel").value = state.model;
+  renderGlobalBadges();
+  setPreset("base");
+  renderTab4();
+}
+
+function resetTab2() {
+  document.getElementById("inTourPrice").value = 3500;
+  document.getElementById("inTourCut").value = 60;
+  document.getElementById("inNTarget").value = 10000;
+  document.getElementById("inFReg").value = 4000000;
+  document.getElementById("inMC").value = 500;
+  document.getElementById("inSGov").value = 1500000;
+  runTab2();
+}
+
+function resetTab3() {
+  document.getElementById("inPerRegion").value = "1";
+  document.getElementById("inPerTicket").value = 3500;
+  document.getElementById("inPerIncome").value = 15000;
+  document.getElementById("inPerAge").value = 21;
+  document.getElementById("inPerEdu").value = "2";
+  document.getElementById("inPerMP").value = "0";
+  document.getElementById("inPerTravel").value = 2500;
+  document.getElementById("inPerAccom").value = 1600;
+  document.getElementById("inPerHours").value = 10;
+  document.getElementById("inPerRho").value = 0.5;
+  runTab3();
+}
+
+function refreshActive() {
+  renderGlobalBadges();
+  if (state.activeTab === "tab1") runTab1();
+  else if (state.activeTab === "tab2") runTab2();
+  else if (state.activeTab === "tab3") runTab3();
+  else if (state.activeTab === "tab4") renderTab4();
+}
+
+// Guide toggle
+document.getElementById("guideToggleBtn").addEventListener("click", () => {
+  const gs = document.getElementById("guideSteps");
+  const arr = document.getElementById("guideArrow");
+  const hidden = gs.style.display === "none";
+  gs.style.display = hidden ? "grid" : "none";
+  arr.textContent = hidden ? "ซ่อน ▲" : "แสดง ▼";
+});
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    state.activeTab = btn.dataset.tab;
+    document.getElementById(state.activeTab).classList.add("active");
+    refreshActive();
+  });
+});
+
+// Global selectors
+document.getElementById("globalScenario").addEventListener("change", (e) => {
+  state.scenario = e.target.value;
+  refreshActive();
+});
+document.getElementById("globalModel").addEventListener("change", (e) => {
+  state.model = e.target.value;
+  refreshActive();
+});
+
+// Tab 1 controls
+document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => setPreset(b.dataset.preset)));
+["inBaseTicket", "inPriceShock", "inImpShock", "inRegCut", "inIncAdj"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    updateTab1Labels();
+    if (document.getElementById("chkAutoRun").checked) {
+      runTab1();
+    } else {
+      state.dirty1 = true;
+      document.getElementById("btnRun1").classList.add("dirty");
+      document.getElementById("btnMobileRun").classList.add("dirty");
+      document.getElementById("runStatusTxt").textContent = "มีการเปลี่ยนค่า — กด Run";
+    }
+  });
+});
+document.getElementById("btnRun1").addEventListener("click", runTab1);
+document.getElementById("btnReset1").addEventListener("click", resetTab1All);
+document.getElementById("btnPin").addEventListener("click", () => {
+  if (!state.lastSim) return;
+  if (state.pins.length >= 4) state.pins.shift();
+  state.pins.push({ ...state.lastSim });
+  renderPins();
+});
+document.getElementById("btnClearPins").addEventListener("click", () => { state.pins = []; renderPins(); });
+document.getElementById("btnExportCsv").addEventListener("click", exportCSV);
+
+// Tab 2 controls
+["inTourPrice", "inTourCut", "inNTarget", "inFReg", "inMC", "inSGov"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    document.getElementById("lblTourPrice").textContent = `${fmtTHB(clampNum(document.getElementById("inTourPrice").value, 1500, 6500, 3500))} บาท`;
+    document.getElementById("lblTourCut").textContent = `−${clampNum(document.getElementById("inTourCut").value, 30, 75, 60)}%`;
+  });
+});
+document.getElementById("btnRun2").addEventListener("click", runTab2);
+document.getElementById("btnReset2").addEventListener("click", resetTab2);
+document.getElementById("btnApplyOptP").addEventListener("click", () => {
+  document.getElementById("inTourPrice").value = state.optPrice;
+  runTab2();
+});
+
+// Tab 3 controls
+document.getElementById("btnRun3").addEventListener("click", runTab3);
+document.getElementById("btnReset3").addEventListener("click", resetTab3);
+document.getElementById("inPerRegion").addEventListener("change", (e) => {
+  if (e.target.value === "0") {
+    document.getElementById("inPerTravel").value = 350;
+    document.getElementById("inPerAccom").value = 0;
+    document.getElementById("inPerHours").value = 2.0;
+  } else {
+    document.getElementById("inPerTravel").value = 2500;
+    document.getElementById("inPerAccom").value = 1600;
+    document.getElementById("inPerHours").value = 10.0;
+  }
+  runTab3();
+});
+
+// Mobile sticky bar
+document.getElementById("btnMobileRun").addEventListener("click", () => {
+  if (state.activeTab === "tab1") runTab1();
+  else if (state.activeTab === "tab2") runTab2();
+  else if (state.activeTab === "tab3") runTab3();
+});
+document.getElementById("btnMobileReset").addEventListener("click", () => {
+  if (state.activeTab === "tab1") resetTab1All();
+  else if (state.activeTab === "tab2") resetTab2();
+  else if (state.activeTab === "tab3") resetTab3();
+});
+
+// Initial boot
+document.addEventListener("DOMContentLoaded", () => {
+  renderGlobalBadges();
+  runTab1();
+  if (!checkChartJs()) {
+    document.querySelectorAll(".chart-wrap").forEach(el => {
+      el.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748B;font-size:0.84rem;text-align:center;padding:12px;">ไม่สามารถโหลด Chart.js จากอินเทอร์เน็ตได้ — กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อแสดงกราฟ (ตารางและตัวเลข KPI ยังคำนวณได้ปกติ)</div>`;
+    });
+  }
+});
+</script>
+</body>
+</html>
